@@ -1,3 +1,4 @@
+
 <!-- PROJECT MANAGEMENT RIGHT SIDE DESIGN -->
 <div class="pm-wrapper">
 
@@ -12,10 +13,10 @@
     <div class="pm-top-right">
 
       <div class="pm-users">
-        <img src="assets/user1.jpg">
-        <img src="assets/user2.jpg">
-        <img src="assets/user3.jpg">
-        <img src="assets/user4.jpg">
+        <img src="assets/user1.jpg" alt="User">
+        <img src="assets/user2.jpg" alt="User">
+        <img src="assets/user3.jpg" alt="User">
+        <img src="assets/user4.jpg" alt="User">
       </div>
 
       <div class="pm-search">
@@ -27,21 +28,21 @@
 
   </div>
 
-
+  <!-- ACTIONS -->
   <div class="pm-actions">
 
     <div class="pm-action-item">
-      <img src="assets\newProject.png">
+      <img src="assets/newProject.png" alt="">
       <span>NEW PROJECT</span>
     </div>
 
     <div class="pm-action-item">
-      <img src="assets/icons/excel.png">
+      <img src="assets/icons/excel.png" alt="">
       <span>EXPORT TO EXCEL</span>
     </div>
 
     <div class="pm-action-item">
-      <img src="assets/icons/report.png">
+      <img src="assets/icons/report.png" alt="">
       <span>VIEW REPORT</span>
     </div>
 
@@ -70,67 +71,58 @@
 
     </div>
 
-    <!-- ROW -->
-    <div class="pm-row">
-
-      <div>01</div>
-      <div>CandorHQ</div>
-      <div>TV03/PM/2</div>
-      <div>Akshith J</div>
-      <div>22/JAN/2026</div>
-      <div>22/FEB/2026</div>
-
-      <div>
-        <span class="status completed">Completed</span>
-      </div>
-
+    <!-- LOADING -->
+    <div *ngIf="isLoading" class="pm-row">
+      <div>Loading projects...</div>
     </div>
 
-    <!-- ROW -->
-    <div class="pm-row">
-
-      <div>02</div>
-      <div>CandorHQ</div>
-      <div>TV03/PM/3</div>
-      <div>Rushikesh</div>
-      <div>22/JAN/2026</div>
-      <div>22/FEB/2026</div>
-
-      <div>
-        <span class="status progress">In Progress</span>
-      </div>
-
+    <!-- ERROR -->
+    <div *ngIf="!isLoading && errorMessage" class="pm-row">
+      <div>{{ errorMessage }}</div>
     </div>
 
-    <!-- ROW -->
-    <div class="pm-row">
+    <!-- PROJECT DATA -->
+    <ng-container *ngIf="!isLoading && !errorMessage">
 
-      <div>03</div>
-      <div>CandorHQ</div>
-      <div>TV03/PM/3</div>
-      <div>Rushikesh</div>
-      <div>22/JAN/2026</div>
-      <div>22/FEB/2026</div>
+      <div
+        class="pm-row"
+        *ngFor="let project of projects; let i = index"
+      >
 
-      <div>
-        <span class="status cancel">Cancel</span>
+        <div>{{ i + 1 | number:'2.0' }}</div>
+
+        <div>{{ project.projectName || '-' }}</div>
+
+        <div>{{ project.projectCode || '-' }}</div>
+
+        <div>{{ project.projectOwner ?? '-' }}</div>
+
+        <div>
+          {{ project.startDt ? (project.startDt | date:'dd/MMM/yyyy') : '-' }}
+        </div>
+
+        <div>
+          {{ project.endDt ? (project.endDt | date:'dd/MMM/yyyy') : '-' }}
+        </div>
+
+        <div>
+          <span
+            class="status"
+            [ngClass]="getStatusClass(project.status)"
+          >
+            {{ project.status || 'Not Available' }}
+          </span>
+        </div>
+
       </div>
 
-    </div>
-
-    <!-- ROW -->
-    <div class="pm-row">
-
-      <div>04</div>
-      <div>CandorHQ</div>
-      <div>TV03/PM/3</div>
-      <div>Rushikesh</div>
-      <div>22/JAN/2026</div>
-      <div>22/FEB/2026</div>
-
-      <div>
-        <span class="status pending">Pending Approval</span>
+      <!-- NO RECORDS -->
+      <div class="pm-row" *ngIf="projects.length === 0">
+        <div>No projects found.</div>
       </div>
-    </div>
+
+    </ng-container>
+
   </div>
+
 </div>
