@@ -1,0 +1,314 @@
+
+<form
+    class="basic-info-page"
+    [formGroup]="basicInfoForm"
+    (ngSubmit)="onNext()">
+
+    <!-- Basic Information -->
+    <section class="form-section">
+
+        <div class="section-heading">
+            <span class="section-icon">♙</span>
+            <h3>Basic Information</h3>
+        </div>
+
+        <div class="form-grid three-columns">
+
+            <!-- Full Name -->
+            <div class="form-group">
+                <label>Full Name</label>
+
+                <div class="input-wrapper">
+                    <span class="field-icon">♙</span>
+                    <input
+                        type="text"
+                        formControlName="fullName"
+                        placeholder="Enter full name">
+                </div>
+
+                <small class="error-message" *ngIf="isInvalid('fullName')">
+                    Full name is required (minimum 3 characters).
+                </small>
+            </div>
+
+            <!-- Username -->
+            <div class="form-group">
+                <label>Username</label>
+
+                <div class="input-wrapper">
+                    <span class="field-icon">♙</span>
+                    <input
+                        type="text"
+                        formControlName="username"
+                        placeholder="Choose a username">
+                </div>
+
+                <small class="error-message" *ngIf="isInvalid('username')">
+                    Please enter a valid username.
+                </small>
+            </div>
+
+            <!-- Email -->
+            <div class="form-group">
+                <label>Email Address</label>
+
+                <div class="input-wrapper">
+                    <span class="field-icon">✉</span>
+                    <input
+                        type="email"
+                        formControlName="email"
+                        placeholder="Enter email address">
+                </div>
+
+                <small class="error-message" *ngIf="isInvalid('email')">
+                    Please enter a valid email address.
+                </small>
+            </div>
+
+            <!-- Mobile -->
+            <div class="form-group">
+                <label>Mobile Number</label>
+
+                <div class="input-wrapper">
+                    <span class="field-icon">♧</span>
+                    <input
+                        type="tel"
+                        maxlength="10"
+                        formControlName="mobileNumber"
+                        placeholder="Enter mobile number">
+                </div>
+
+                <small class="error-message" *ngIf="isInvalid('mobileNumber')">
+                    Enter a valid 10-digit mobile number.
+                </small>
+            </div>
+
+            <!-- Password -->
+            <div class="form-group">
+                <label>Password</label>
+
+                <div class="input-wrapper">
+                    <span class="field-icon">♙</span>
+                    <input
+                        type="password"
+                        formControlName="password"
+                        placeholder="Enter password">
+                </div>
+
+                <small class="error-message" *ngIf="isInvalid('password')">
+                    Password must contain at least 8 characters.
+                </small>
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="form-group">
+                <label>Confirm Password</label>
+
+                <div class="input-wrapper">
+                    <span class="field-icon">♙</span>
+                    <input
+                        type="password"
+                        formControlName="confirmPassword"
+                        placeholder="Confirm password">
+                </div>
+
+                <small
+                    class="error-message"
+                    *ngIf="isInvalid('confirmPassword') ||
+                           (basicInfoForm.hasError('passwordMismatch') &&
+                           f['confirmPassword'].touched)">
+                    Passwords do not match.
+                </small>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Personal Details -->
+    <section class="form-section">
+
+        <div class="section-heading">
+            <span class="section-icon">▣</span>
+            <h3>Personal Details</h3>
+        </div>
+
+        <div class="form-grid three-columns">
+
+            <!-- DOB -->
+            <div class="form-group">
+                <label>Date of Birth</label>
+
+                <div class="input-wrapper">
+                    <span class="field-icon">▦</span>
+                    <input
+                        type="date"
+                        formControlName="dateOfBirth">
+                </div>
+
+                <small class="error-message" *ngIf="isInvalid('dateOfBirth')">
+                    Date of birth is required.
+                </small>
+            </div>
+
+            <!-- Gender -->
+            <div class="form-group">
+                <label>Gender</label>
+
+                <div class="input-wrapper">
+                    <select formControlName="gender">
+                        <option value="">Select gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                        <option value="Prefer not to say">
+                            Prefer not to say
+                        </option>
+                    </select>
+                </div>
+
+                <small class="error-message" *ngIf="isInvalid('gender')">
+                    Please select gender.
+                </small>
+            </div>
+
+            <!-- Profile Photo -->
+            <div class="form-group">
+                <label>Profile Photo <span>(Optional)</span></label>
+
+                <label class="upload-box">
+                    <input
+                        type="file"
+                        accept="image/*"
+                        (change)="onProfilePhotoSelected($event)">
+
+                    <span class="upload-icon">☁</span>
+
+                    <span>
+                        {{ selectedProfilePhoto
+                            ? selectedProfilePhoto.name
+                            : 'Upload Photo' }}
+                    </span>
+                </label>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Address Details -->
+    <section class="form-section address-section">
+
+        <div class="section-heading">
+            <span class="section-icon">⌖</span>
+            <h3>Address Details</h3>
+        </div>
+
+        <div class="form-grid four-columns">
+
+            <!-- Country -->
+            <div class="form-group">
+                <label>Country</label>
+
+                <div class="input-wrapper">
+                    <select formControlName="country">
+                        <option value="">Select country</option>
+                        <option value="India">India</option>
+                        <option value="United States">United States</option>
+                        <option value="United Kingdom">United Kingdom</option>
+                    </select>
+                </div>
+
+                <small class="error-message" *ngIf="isInvalid('country')">
+                    Please select country.
+                </small>
+            </div>
+
+            <!-- State -->
+            <div class="form-group">
+                <label>State</label>
+
+                <div class="input-wrapper">
+                    <select formControlName="state">
+                        <option value="">Select state</option>
+                        <option value="Karnataka">Karnataka</option>
+                        <option value="Maharashtra">Maharashtra</option>
+                        <option value="Telangana">Telangana</option>
+                    </select>
+                </div>
+
+                <small class="error-message" *ngIf="isInvalid('state')">
+                    Please select state.
+                </small>
+            </div>
+
+            <!-- City -->
+            <div class="form-group">
+                <label>City</label>
+
+                <div class="input-wrapper">
+                    <input
+                        type="text"
+                        formControlName="city"
+                        placeholder="Enter city">
+                </div>
+
+                <small class="error-message" *ngIf="isInvalid('city')">
+                    City is required.
+                </small>
+            </div>
+
+            <!-- ZIP -->
+            <div class="form-group">
+                <label>ZIP / PIN Code</label>
+
+                <div class="input-wrapper">
+                    <input
+                        type="text"
+                        maxlength="10"
+                        formControlName="zipCode"
+                        placeholder="Enter zip / pin code">
+                </div>
+
+                <small class="error-message" *ngIf="isInvalid('zipCode')">
+                    Enter a valid PIN code.
+                </small>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- API Error -->
+    <div class="api-error" *ngIf="errorMessage">
+        {{ errorMessage }}
+    </div>
+
+    <!-- Security Banner -->
+    <div class="security-banner">
+
+        <span class="security-icon">♢</span>
+
+        <span>Your information is secure with us.</span>
+
+        <div class="signin-text">
+            Already have an account?
+            <a routerLink="/login">Sign in</a>
+        </div>
+
+    </div>
+
+    <!-- Next Button -->
+    <div class="form-actions">
+
+        <button
+            type="submit"
+            class="next-button"
+            [disabled]="isSaving">
+
+            {{ isSaving ? 'Saving...' : 'Next Step' }}
+
+            <span *ngIf="!isSaving">→</span>
+
+        </button>
+
+    </div>
+
+</form>

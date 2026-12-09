@@ -1,0 +1,188 @@
+
+<div class="change-request-page">
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div class="header-title">
+      <img
+        src="assets/changeRequest.png"
+        alt="Change Request"
+        class="header-icon"
+      />
+      <h1>Change Request</h1>
+    </div>
+  </div>
+
+  <!-- TOP NAVIGATION -->
+  <div class="request-navigation">
+
+    <button
+      class="nav-button"
+      [class.active]="activeTab === 'new'"
+      (click)="setActiveTab('new')">
+      New Change Request
+    </button>
+
+    <button
+      class="nav-button"
+      [class.active]="activeTab === 'approve'"
+      (click)="setActiveTab('approve')">
+      Approve
+    </button>
+
+    <button
+      class="nav-button"
+      [class.active]="activeTab === 'execute'"
+      (click)="setActiveTab('execute')">
+      Execute
+    </button>
+
+    <button
+      class="nav-button reports-button"
+      [class.active]="activeTab === 'reports'"
+      (click)="setActiveTab('reports')">
+      Reports
+    </button>
+
+  </div>
+
+  <!-- FILTER PANEL -->
+  <div class="filter-panel">
+
+    <!-- FILTER ROW -->
+    <div class="filter-row">
+
+      <button
+        type="button"
+        class="arrow-button"
+        aria-label="Previous filters"
+        (click)="moveFilter(-1)">
+        ‹
+      </button>
+
+      <div class="filter-group">
+
+        <label for="plant">Plant:</label>
+
+        <select id="plant" [(ngModel)]="filters.plant">
+          <option value="">select</option>
+          <option *ngFor="let item of plants" [value]="item">
+            {{ item }}
+          </option>
+        </select>
+
+      </div>
+
+      <div class="filter-group">
+
+        <label for="category">Category</label>
+
+        <select id="category" [(ngModel)]="filters.category">
+          <option value="">select</option>
+          <option *ngFor="let item of categories" [value]="item">
+            {{ item }}
+          </option>
+        </select>
+
+      </div>
+
+      <div class="filter-group">
+
+        <label for="classification">Classification</label>
+
+        <select
+          id="classification"
+          [(ngModel)]="filters.classification">
+
+          <option value="">select</option>
+
+          <option *ngFor="let item of classifications" [value]="item">
+            {{ item }}
+          </option>
+
+        </select>
+
+      </div>
+
+      <div class="filter-group">
+
+        <label for="priority">Priority</label>
+
+        <select id="priority" [(ngModel)]="filters.priority">
+
+          <option value="">select</option>
+
+          <option *ngFor="let item of priorities" [value]="item">
+            {{ item }}
+          </option>
+
+        </select>
+
+      </div>
+
+      <button
+        type="button"
+        class="arrow-button"
+        aria-label="Next filters"
+        (click)="moveFilter(1)">
+        ›
+      </button>
+
+    </div>
+
+    <!-- DIVIDER -->
+    <div class="filter-divider"></div>
+
+    <!-- BOTTOM TOOLBAR -->
+    <div class="filter-toolbar">
+
+      <!-- SEARCH -->
+      <div class="search-box">
+
+        <input
+          type="text"
+          placeholder="SEARCH......"
+          [(ngModel)]="searchText"
+        />
+
+        <button type="button" aria-label="Search">
+          <svg viewBox="0 0 24 24">
+            <circle cx="10.8" cy="10.8" r="7.2"></circle>
+            <path d="M16 16L22 22"></path>
+          </svg>
+        </button>
+
+      </div>
+
+      <!-- FILTER ICON -->
+      <button
+        type="button"
+        class="filter-icon-button"
+        aria-label="Filter">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 4H21L14 12V20L10 22V12L3 4Z"></path>
+        </svg>
+      </button>
+
+      <!-- RESET -->
+      <button
+        type="button"
+        class="reset-button"
+        (click)="resetFilters()">
+        Reset
+      </button>
+
+      <!-- ASSIGNED TO ME -->
+      <button
+        type="button"
+        class="assigned-button"
+        [class.assigned-active]="assignedToMe"
+        (click)="toggleAssignedToMe()">
+        Assigned To Me
+      </button>
+
+    </div>
+
+  </div>
+
+</div>

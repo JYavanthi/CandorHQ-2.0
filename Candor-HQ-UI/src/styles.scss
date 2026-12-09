@@ -1,0 +1,353 @@
+
+// @use '@angular/material' as mat;
+
+// /* =========================================
+//    ANGULAR MATERIAL THEME
+// ========================================= */
+
+// html {
+//   @include mat.theme((
+//     color: (
+//       primary: mat.$azure-palette,
+//       tertiary: mat.$blue-palette,
+//     ),
+//     typography: Roboto,
+//     density: 0,
+//   ));
+
+//   width: 100%;
+//   height: 100%;
+//   overflow: hidden;
+// }
+
+// /* =========================================
+//    GLOBAL RESET
+// ========================================= */
+
+// *,
+// *::before,
+// *::after {
+//   box-sizing: border-box;
+// }
+
+// html,
+// body {
+//   width: 100%;
+//   height: 100%;
+//   margin: 0;
+//   padding: 0;
+// }
+
+// body {
+//   color-scheme: light;
+
+//   background-color: var(--mat-sys-surface);
+//   color: var(--mat-sys-on-surface);
+
+//   font: var(--mat-sys-body-medium);
+//   font-family: Roboto, "Helvetica Neue", sans-serif;
+
+//   overflow: hidden;
+// }
+
+// /* =========================================
+//    ANGULAR ROOT
+// ========================================= */
+
+// app-root {
+//   display: block;
+//   width: 100%;
+//   height: 100%;
+//   overflow: hidden;
+// }
+
+// /* =========================================
+//    REGISTRATION LAYOUT
+// ========================================= */
+
+// .register-wrapper {
+//   display: flex !important;
+//   flex-direction: row;
+
+//   width: 100%;
+//   height: 100vh;
+//   height: 100dvh;
+
+//   overflow: hidden !important;
+//   position: relative;
+// }
+
+// /* =========================================
+//    LEFT SIDEBAR - FIXED
+// ========================================= */
+
+// .left-sidebar {
+//   position: relative !important;
+
+//   top: auto;
+//   left: auto;
+
+//   flex: 0 0 28%;
+//   width: 28%;
+//   max-width: 460px;
+//   min-width: 320px;
+
+//   height: 100%;
+//   min-height: 0;
+
+//   overflow: hidden !important;
+//   flex-shrink: 0;
+// }
+
+// /* =========================================
+//    RIGHT PANEL - INDEPENDENT SCROLL
+// ========================================= */
+
+// .right-panel {
+//   position: relative;
+
+//   flex: 1;
+//   width: auto;
+//   min-width: 0;
+
+//   height: 100%;
+//   min-height: 0;
+
+//   margin: 0 !important;
+
+//   overflow-y: auto !important;
+//   overflow-x: hidden !important;
+
+//   padding: 30px 40px;
+
+//   box-sizing: border-box;
+
+//   scrollbar-width: thin;
+//   scrollbar-color: #aab7c8 #f4f7fb;
+// }
+
+// /* Chrome / Edge Scrollbar */
+
+// .right-panel::-webkit-scrollbar {
+//   width: 7px;
+// }
+
+// .right-panel::-webkit-scrollbar-thumb {
+//   background: #b8c5d5;
+//   border-radius: 10px;
+// }
+
+// .right-panel::-webkit-scrollbar-track {
+//   background: #f4f7fb;
+// }
+
+// /* =========================================
+//    ANGULAR MATERIAL STEPPER
+// ========================================= */
+
+// .mat-horizontal-stepper-wrapper {
+//   display: flex;
+//   flex-direction: column;
+//   width: 100%;
+//   background: #ffffff;
+// }
+
+// .mat-horizontal-stepper-header-container {
+//   width: 100%;
+//   border-bottom: 1px solid lightgray;
+// }
+
+// /* =========================================
+//    RESPONSIVE
+// ========================================= */
+
+// @media (max-width: 768px) {
+
+//   .left-sidebar {
+//     display: none !important;
+//   }
+
+//   .right-panel {
+//     width: 100%;
+//     flex: 1;
+//     padding: 20px;
+//   }
+// }
+
+
+
+@use '@angular/material' as mat;
+
+/* =========================================
+   ANGULAR MATERIAL THEME
+========================================= */
+
+html {
+  @include mat.theme((
+    color: (
+      primary: mat.$azure-palette,
+      tertiary: mat.$blue-palette,
+    ),
+    typography: Roboto,
+    density: 0,
+  ));
+
+  width: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+/* =========================================
+   GLOBAL RESET
+========================================= */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  color-scheme: light;
+
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+
+  font: var(--mat-sys-body-medium);
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* =========================================
+   ANGULAR ROOT
+========================================= */
+
+app-root {
+  display: block;
+  width: 100%;
+  min-height: 100%;
+}
+
+/* =========================================
+   REGISTRATION LAYOUT
+========================================= */
+
+.register-wrapper {
+  display: flex !important;
+  flex-direction: row;
+
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+
+  overflow: hidden !important;
+  position: relative;
+}
+
+/* =========================================
+   LEFT SIDEBAR - FIXED
+========================================= */
+
+.left-sidebar {
+  position: relative !important;
+
+  top: auto;
+  left: auto;
+
+  flex: 0 0 28%;
+  width: 28%;
+  max-width: 460px;
+  min-width: 320px;
+
+  height: 100%;
+  min-height: 0;
+
+  overflow: hidden !important;
+  flex-shrink: 0;
+}
+
+/* =========================================
+   RIGHT PANEL - INDEPENDENT SCROLL
+========================================= */
+
+.right-panel {
+  position: relative;
+
+  flex: 1;
+  width: auto;
+  min-width: 0;
+
+  height: 100%;
+  min-height: 0;
+
+  margin: 0 !important;
+
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+
+  padding: 30px 40px;
+
+  box-sizing: border-box;
+
+  scrollbar-width: thin;
+  scrollbar-color: #aab7c8 #f4f7fb;
+}
+
+/* Chrome / Edge Scrollbar */
+
+.right-panel::-webkit-scrollbar {
+  width: 7px;
+}
+
+.right-panel::-webkit-scrollbar-thumb {
+  background: #b8c5d5;
+  border-radius: 10px;
+}
+
+.right-panel::-webkit-scrollbar-track {
+  background: #f4f7fb;
+}
+
+/* =========================================
+   ANGULAR MATERIAL STEPPER
+========================================= */
+
+.mat-horizontal-stepper-wrapper {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background: #ffffff;
+}
+
+.mat-horizontal-stepper-header-container {
+  width: 100%;
+  border-bottom: 1px solid lightgray;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
+
+  .left-sidebar {
+    display: none !important;
+  }
+
+  .right-panel {
+    width: 100%;
+    flex: 1;
+    padding: 20px;
+  }
+}
+

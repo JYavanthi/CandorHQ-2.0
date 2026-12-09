@@ -1,0 +1,252 @@
+
+<form [formGroup]="securityForm" (ngSubmit)="createAccount()">
+
+<div class="security-confirmation-page">
+
+    <div class="page-heading">
+        <h2>Create Your Account</h2>
+        <p>Fill in the details below to complete your registration.</p>
+    </div>
+
+    <!-- Security Question -->
+    <section class="form-section">
+
+        <div class="section-heading">
+            <span class="section-icon">♙</span>
+            <h3>Security Question</h3>
+        </div>
+
+        <div class="form-grid two-columns">
+
+            <div class="form-group">
+                <label>Select Security Question</label>
+
+                <div class="input-wrapper">
+                    <select formControlName="securityQuestion1">
+                        <option value="">Select security question</option>
+                        <option value="What is the name of your first school?">
+                            What is the name of your first school?
+                        </option>
+                        <option value="What is your mother's maiden name?">
+                            What is your mother's maiden name?
+                        </option>
+                        <option value="What was the name of your first pet?">
+                            What was the name of your first pet?
+                        </option>
+                        <option value="What is your favourite childhood place?">
+                            What is your favourite childhood place?
+                        </option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Your Answer</label>
+
+                <div class="input-wrapper">
+                    <span class="field-icon">♙</span>
+                    <input
+                        type="text"
+                        formControlName="securityAnswer1"
+                        placeholder="Enter your answer">
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Verification -->
+    <section class="form-section">
+
+        <div class="section-heading">
+            <span class="section-icon">♢</span>
+            <h3>Verification</h3>
+        </div>
+
+        <p class="section-description">
+            We will send a One-Time Password (OTP) to your registered email and mobile number.
+        </p>
+
+        <div class="form-grid two-columns">
+
+            <div class="form-group">
+                <label>Email OTP</label>
+
+                <div class="otp-wrapper">
+                    <div class="otp-input">
+                        <span class="field-icon">✉</span>
+
+                        <input
+                            type="text"
+                            maxlength="6"
+                            inputmode="numeric"
+                            formControlName="emailOtp"
+                            placeholder="Enter 6-digit OTP">
+                    </div>
+
+                    <button
+                        type="button"
+                        class="send-otp-button"
+                        (click)="sendOtpNotice('email')">
+                        Send OTP
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Mobile OTP</label>
+
+                <div class="otp-wrapper">
+                    <div class="otp-input">
+                        <span class="field-icon">♧</span>
+
+                        <input
+                            type="text"
+                            maxlength="6"
+                            inputmode="numeric"
+                            formControlName="mobileOtp"
+                            placeholder="Enter 6-digit OTP">
+                    </div>
+
+                    <button
+                        type="button"
+                        class="send-otp-button"
+                        (click)="sendOtpNotice('mobile')">
+                        Send OTP
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Additional Preferences -->
+    <section class="form-section">
+
+        <div class="section-heading">
+            <span class="section-icon">⚙</span>
+            <h3>
+                Additional Preferences
+                <span class="optional-text">(Optional)</span>
+            </h3>
+        </div>
+
+        <div class="form-grid three-columns">
+
+            <div class="form-group">
+                <label>Preferred Language</label>
+
+                <div class="input-wrapper">
+                    <span class="field-icon">◎</span>
+
+                    <select formControlName="preferredLanguage">
+                        <option value="">Select language</option>
+                        <option value="English">English</option>
+                        <option value="Hindi">Hindi</option>
+                        <option value="Kannada">Kannada</option>
+                        <option value="Marathi">Marathi</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Time Zone</label>
+
+                <div class="input-wrapper">
+                    <span class="field-icon">◷</span>
+
+                    <select formControlName="timeZone">
+                        <option value="">Select time zone</option>
+                        <option value="Asia/Kolkata">Asia/Kolkata (IST)</option>
+                        <option value="UTC">UTC</option>
+                        <option value="America/New_York">America/New_York</option>
+                        <option value="Europe/London">Europe/London</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Notification Preferences</label>
+
+                <div class="input-wrapper">
+                    <span class="field-icon">♧</span>
+
+                    <select formControlName="notificationPreference">
+                        <option value="">Select preference</option>
+                        <option value="All Notifications">All Notifications</option>
+                        <option value="Email Only">Email Only</option>
+                        <option value="SMS Only">SMS Only</option>
+                        <option value="No Notifications">No Notifications</option>
+                    </select>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Terms and Conditions -->
+    <section class="terms-section">
+
+        <label class="terms-checkbox">
+
+            <input
+                type="checkbox"
+                formControlName="acceptedTerms">
+
+            <span class="custom-check"></span>
+
+            <span class="terms-title">Terms & Conditions</span>
+
+        </label>
+
+        <p>
+            I agree to the
+            <a routerLink="/terms">Terms & Conditions</a>
+            and
+            <a routerLink="/privacy-policy">Privacy Policy</a>.
+        </p>
+
+    </section>
+
+    <!-- Information Banner -->
+    <div class="review-banner">
+
+        <span class="info-icon">i</span>
+
+        <span>
+            Please review your details before creating your account.
+        </span>
+
+    </div>
+
+    <!-- Navigation Buttons -->
+    <div class="form-actions">
+
+        <button
+            type="button"
+            class="back-button"
+            (click)="goBack()">
+
+            <span>←</span>
+            Back
+
+        </button>
+
+        <button
+            type="submit"
+            class="create-account-button"
+            [disabled]="isSaving">
+
+            {{ isSaving ? 'Creating Account...' : 'Create Account' }}
+            <span>♙</span>
+
+        </button>
+
+    </div>
+
+</div>
+
+</form>

@@ -1,0 +1,189 @@
+
+<div class="login-page">
+
+  <!-- LEFT SIDE -->
+  <section class="login-left">
+
+    <!-- BRAND LOGO -->
+    <div class="brand-logo">
+      <h1>CANDOR <span>HQ</span></h1>
+      <p>TRACK IT YOUR WAY</p>
+    </div>
+
+    <!-- WELCOME CONTENT -->
+    <div class="welcome-section">
+      <h2>Welcome to CandorHQ</h2>
+
+      <p>
+        Manage projects, change requests, help desk and more
+        in one integrated platform.
+      </p>
+    </div>
+
+    <!-- DASHBOARD ILLUSTRATION -->
+    <div class="illustration-section">
+      <img
+        src="assets/dashBoard_Image.png"
+        alt="CandorHQ dashboard illustration"
+      />
+    </div>
+
+  </section>
+
+  <!-- RIGHT SIDE -->
+  <section class="login-right">
+
+    <div class="login-card">
+
+      <!-- LOGIN HEADING -->
+      <div class="login-heading">
+        <h2>Log in to CandorHQ</h2>
+        <p>Enter your details to access your account.</p>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form [formGroup]="loginForm" (ngSubmit)="onLogin()">
+
+        <!-- EMAIL -->
+        <div class="form-group">
+
+          <label for="email">Email Address</label>
+
+          <div class="input-wrapper">
+            <span class="field-icon">✉</span>
+
+            <input
+              id="email"
+              type="email"
+              formControlName="email"
+              placeholder="Enter your email address"
+              autocomplete="username"
+            />
+          </div>
+
+          <div
+            class="error-message"
+            *ngIf="loginForm.get('email')?.touched &&
+                   loginForm.get('email')?.invalid">
+
+            <span *ngIf="loginForm.get('email')?.errors?.['required']">
+              Email address is required.
+            </span>
+
+            <span *ngIf="loginForm.get('email')?.errors?.['email']">
+              Please enter a valid email address.
+            </span>
+
+          </div>
+
+        </div>
+
+        <!-- PASSWORD -->
+        <div class="form-group">
+
+          <label for="password">Password</label>
+
+          <div class="input-wrapper">
+            <span class="field-icon">🔒</span>
+
+            <input
+              id="password"
+              [type]="showPassword ? 'text' : 'password'"
+              formControlName="password"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+            />
+
+            <button
+              type="button"
+              class="password-toggle"
+              (click)="togglePasswordVisibility()">
+
+              {{ showPassword ? 'Hide' : 'Show' }}
+
+            </button>
+          </div>
+
+          <div
+            class="error-message"
+            *ngIf="loginForm.get('password')?.touched &&
+                   loginForm.get('password')?.invalid">
+
+            Password is required.
+
+          </div>
+
+        </div>
+
+        <!-- REMEMBER AND FORGOT PASSWORD -->
+        <div class="login-options">
+
+          <label class="remember-option">
+            <input
+              type="checkbox"
+              formControlName="rememberMe"
+            />
+            <span>Remember me</span>
+          </label>
+
+          <a routerLink="/forgot-password">
+            Forgot password?
+          </a>
+
+        </div>
+
+        <!-- LOGIN BUTTON -->
+        <button
+          type="submit"
+          class="login-button"
+          [disabled]="loginForm.invalid || isLoading">
+
+          {{ isLoading ? 'Logging in...' : 'Log In' }}
+
+        </button>
+
+        <!-- DIVIDER -->
+        <div class="divider">
+          <span></span>
+          <p>or continue with</p>
+          <span></span>
+        </div>
+
+        <!-- SOCIAL LOGIN -->
+        <div class="social-login">
+
+          <button type="button" class="social-button">
+            <span class="google-icon">G</span>
+            Google
+          </button>
+
+          <button type="button" class="social-button">
+            <span class="microsoft-icon">
+              <i></i>
+              <i></i>
+              <i></i>
+              <i></i>
+            </span>
+            Microsoft
+          </button>
+
+          <button type="button" class="social-button">
+            <span class="apple-icon">●</span>
+            Apple
+          </button>
+
+        </div>
+
+        <!-- SIGN UP -->
+        <div class="signup-text">
+          Don't have an account?
+          <a routerLink="/registration">Sign up</a>
+        </div>
+
+      </form>
+
+    </div>
+
+  </section>
+
+</div>

@@ -1,0 +1,155 @@
+
+/* LEFT SIDEBAR */
+
+.left-sidebar {
+    width: 100%;
+    max-width: 460px;
+    min-width: 320px;
+    height: 100%;
+    min-height: 0;
+
+    position: relative;
+    overflow: hidden;
+
+    flex-shrink: 0;
+
+    background: linear-gradient(
+        160deg,
+        #e8f3ff 0%,
+        #dcecff 55%,
+        #eaf5ff 100%
+    );
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+
+    padding: 25px 30px 40px;
+border-radius: 40px 0px 0px 40px;}
+
+/* LOGO */
+
+.logo-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    margin-bottom: 30px;
+
+    z-index: 2;
+}
+
+.logo-icon {
+    width: 85px;
+    height: 85px;
+    object-fit: contain;
+    display: block;
+}
+
+.logo-text {
+    width: 230px;
+    max-width: 90%;
+    height: auto;
+    object-fit: contain;
+
+    display: block;
+    margin-top: 8px;
+}
+
+/* ILLUSTRATION */
+
+.illustration {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0 0 20px;
+    z-index: 2;
+}
+
+.illustration img {
+    width: 100%;
+    max-width: 260px;
+    height: 190px;
+
+    object-fit: contain;
+    display: block;
+}
+
+/* CONTENT */
+
+.content {
+    width: 100%;
+    text-align: center;
+    z-index: 2;
+}
+
+.content h2 {
+    font-size: 21px;
+    font-weight: 600;
+    color: #10234f;
+
+    margin: 0 0 10px;
+}
+
+.content p {
+    font-size: 14px;
+    line-height: 1.8;
+    color: #56647c;
+
+    margin: 0;
+}
+
+/* DECORATIONS */
+
+.circle,
+.dots {
+    position: absolute;
+    pointer-events: none;
+}
+
+.circle {
+    border-radius: 50%;
+    background: rgba(37, 99, 235, 0.07);
+}
+
+.top-circle {
+    width: 260px;
+    height: 260px;
+    top: -120px;
+    right: -100px;
+}
+
+.bottom-circle {
+    width: 280px;
+    height: 280px;
+    bottom: -150px;
+    left: -160px;
+}
+
+.dots {
+    width: 65px;
+    height: 65px;
+
+    background-image: radial-gradient(
+        #8bbaff 1.4px,
+        transparent 1.4px
+    );
+
+    background-size: 11px 11px;
+    opacity: 0.5;
+}
+
+.dots-top {
+    top: 30px;
+    left: 30px;
+}
+
+.dots-bottom {
+    bottom: 35px;
+    right: 30px;
+}

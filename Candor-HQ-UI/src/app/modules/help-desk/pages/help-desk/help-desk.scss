@@ -1,0 +1,230 @@
+
+.issue-header{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.back-btn{
+  background: #f8c83e;
+  border: none;
+  border-radius: 20px;
+  padding: 14px 35px;
+  font-size: 26px;
+  font-weight: 700;
+  color: #1e1e1e;
+  cursor: pointer;
+  box-shadow: 0 6px 0 #d39b21;
+}
+
+.issue-title{
+  display: flex;
+  align-items: center;
+  gap: 20px;
+
+  img{
+    width: 60px;
+  }
+
+  h1{
+    margin: 0;
+    font-size: 40px;
+    font-weight: 800;
+    color: #3f3f3f;
+  }
+}
+.issue-line{
+  width: 100%;
+  height: 5px;
+  background: #9bc5ff;
+  border-radius: 20px;
+  margin-bottom: 30px;
+}
+.issue-box{
+  border: 2px solid #e8d1c1;
+  border-radius: 25px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.issue-top-actions{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 25px;
+}
+
+/* TABS */
+
+.issue-tabs{
+  display: flex;
+  gap: 0;
+}
+
+.tab-btn{
+  border: none;
+  padding: 15px 28px;
+  font-size: 22px;
+  font-weight: 700;
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+
+  img{
+    width: 28px;
+  }
+}
+
+.active-tab{
+  background: #4da4b6;
+}
+
+.close-tab{
+  background: #ff537d;
+}
+
+/* RIGHT ACTIONS */
+
+.issue-right-actions{
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.filter-btn{
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  font-size: 28px;
+  color: #0c92a8;
+  cursor: pointer;
+}
+
+.new-issue-btn{
+  border: 2px solid #4da4b6;
+  background: white;
+  color: #0c92a8;
+  border-radius: 35px;
+  padding: 14px 26px;
+  font-size: 22px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+
+  i{
+    color: #ff4770;
+    font-size: 28px;
+  }
+}
+
+/* TABLE HEADER */
+
+.issue-table-header{
+  border-top: 2px solid #4da4b6;
+  border-bottom: 2px solid #4da4b6;
+
+  padding: 18px 25px;
+
+  display: grid;
+  grid-template-columns:
+  0.8fr
+  1.3fr
+  1fr
+  1fr
+  1fr
+  1fr
+  1.2fr
+  0.8fr;
+
+  align-items: center;
+
+  color: #0c92a8;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* ROW */
+
+.issue-row{
+  margin: 18px;
+  border: 2px solid #9bc5ff;
+  border-radius: 30px;
+  padding: 18px 25px;
+
+  display: grid;
+  grid-template-columns:
+  0.8fr
+  1.3fr
+  1fr
+  1fr
+  1fr
+  1fr
+  1.2fr
+  0.8fr;
+
+  align-items: center;
+
+  font-size: 16px;
+  font-weight: 600;
+  color: #404040;
+}
+
+/* ACTION ICON */
+
+.action-icon{
+  font-size: 30px;
+  color: #3aa5ba;
+}
+
+/* STATUS */
+
+.status{
+  padding: 10px 20px;
+  border-radius: 25px;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  display: inline-block;
+  text-align: center;
+}
+
+.resolved{
+  background: #58c878;
+}
+
+.open-status{
+  background: #90b8f5;
+}
+
+.progress-status{
+  background: #f3b64e;
+}
+
+/* PRIORITY */
+
+.priority{
+  font-weight: 700;
+}
+
+.none{
+  color: #8d8d8d;
+}
+
+.high{
+  color: #ff3f6b;
+}
+
+.low{
+  color: #86b6ff;
+}
+
+.medium{
+  color: #f4b327;
+}

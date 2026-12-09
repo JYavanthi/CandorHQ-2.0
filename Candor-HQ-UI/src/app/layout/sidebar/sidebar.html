@@ -1,0 +1,156 @@
+
+<div class="maindiv">
+
+  <div class="sidebar close">
+
+    <ul class="nav-links">
+
+      <!-- HOME -->
+      <li>
+        <a routerLink="/dashboard/home">
+          <img src="assets/home.png" class="menu-icon">
+          <span class="link_name">HOME</span>
+        </a>
+      </li>
+
+      <!-- CHANGE REQUEST -->
+      <li class="has-submenu">
+
+        <a>
+          <img src="assets/changeRequest.png" class="menu-icon">
+          <span class="link_name">
+            CHANGE <br>
+            REQUEST
+          </span>
+        </a>
+
+        <ul class="submenu">
+
+          <li>
+            <a><b>Change Request</b></a>
+          </li>
+
+          <li>
+            <a routerLink="/dashboard/change-request">
+              View Change Request
+            </a>
+          </li>
+
+          <li>
+            <a routerLink="/dashboard/change-request/new">
+              New Change Request
+            </a>
+          </li>
+
+          <li>
+            <a routerLink="/dashboard/change-request/report">
+              Report
+            </a>
+          </li>
+
+        </ul>
+
+      </li>
+
+      <!-- HELP DESK -->
+      <li class="has-submenu">
+
+        <a>
+          <img src="assets/help_desk.png" class="menu-icon">
+          <span class="link_name">
+            HELP DESK
+          </span>
+        </a>
+
+        <ul class="submenu">
+
+          <li>
+            <a><b>Help Desk</b></a>
+          </li>
+
+          <li>
+            <a routerLink="/dashboard/help-desk">
+              Issue
+            </a>
+          </li>
+
+          <li>
+            <a routerLink="/dashboard/help-desk/service">
+              Service
+            </a>
+          </li>
+
+          <li>
+            <a routerLink="/dashboard/help-desk/assets">
+              Assets
+            </a>
+          </li>
+
+        </ul>
+
+      </li>
+
+      <!-- GRAPH -->
+      <li class="has-submenu">
+
+        <a routerLink="/dashboard/graph">
+          <img src="assets/projectmanagment.png" class="menu-icon">
+          <span class="link_name">GRAPH</span>
+        </a>
+
+        <ul class="submenu">
+          <li>
+            <a><b>Project Management</b></a>
+          </li>
+        </ul>
+
+      </li>
+
+      <!-- MASTER -->
+      <li class="has-submenu">
+
+        <a>
+          <img src="assets/IT_asset.png" class="menu-icon">
+          <span class="link_name">MASTER</span>
+        </a>
+
+        <ul class="submenu">
+
+          <li>
+            <a><b>Masters</b></a>
+          </li>
+
+          <li>
+            <a routerLink="/dashboard/master/module-master">
+              Module Master
+            </a>
+          </li>
+
+          <li>
+            <a routerLink="/dashboard/master/user-configuration">
+              User Configuration
+            </a>
+          </li>
+
+          <li>
+            <a routerLink="/dashboard/master/category">
+              Category
+            </a>
+          </li>
+
+        </ul>
+
+      </li>
+
+    </ul>
+
+    <!-- LOGOUT -->
+    <div class="logout-item">
+      <a routerLink="/">
+        <img src="assets/logout.png" class="menu-icon">
+      </a>
+    </div>
+
+  </div>
+
+</div>

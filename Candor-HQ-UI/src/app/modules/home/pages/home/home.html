@@ -1,0 +1,242 @@
+
+  <div class="dashboard-title">
+    <img src="assets/dashBoard_Image.png" alt="">
+    <h2>DASHBOARD</h2>
+  </div>
+
+  <div class="welcome-row">
+
+    <div>
+      <h3>Good morning, Akshith</h3>
+      <p>28 Apr 2026 - TV001 Plant - Week 18</p>
+    </div>
+
+    <div class="action-buttons">
+      <button>+ New CR</button>
+      <button>+ Raise Issue</button>
+      <button>+ New Project</button>
+    </div>
+
+  </div>
+
+<div class="dashboard-wrapper">
+
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <h4>Change Requests</h4>
+      <h2>5</h2>
+
+      <div class="tag-row">
+        <span class="green">3 In Review</span>
+        <span class="orange">1 Overdue</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <h4>Open Issues</h4>
+      <h2>4</h2>
+
+      <div class="tag-row">
+        <span class="red">1 Critical</span>
+        <span class="orange">2 High</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <h4>Active Project</h4>
+      <h2>5</h2>
+
+      <div class="tag-row">
+        <span class="green">2 On Track</span>
+        <span class="orange">1 At Risk</span>
+      </div>
+    </div>
+
+    <div class="stat-card compliance-card">
+      <h4>SLA Compliance</h4>
+
+      <div class="circle-progress">
+        <div class="circle">
+          84%
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="middle-grid">
+
+    <div class="alert-card">
+      <div class="card-header">
+        <h4 style="color: red;">Critical Alerts</h4>
+        <span>3 Active</span>
+      </div>
+
+      <div class="alert-item">
+        Production DB Down
+      </div>
+
+      <div class="alert-item">
+        CR Overdue - SAP API
+      </div>
+
+      <div class="alert-item">
+        SLA Breach Risk
+      </div>
+
+      <div class="alert-item">
+        Project approved
+      </div>
+    </div>
+
+    <div class="activity-card">
+
+      <div class="card-header">
+        <h4>Recent Activity</h4>
+        <span class="live">● Live</span>
+      </div>
+
+      <div class="activity-item">
+        <div class="circle-icon blue">AI</div>
+
+        <div>
+          <p>Closed issue TV001SL109</p>
+          <small>2m ago</small>
+        </div>
+      </div>
+
+      <div class="activity-item">
+        <div class="circle-icon dark">RK</div>
+
+        <div>
+          <p>Updated project TV03PM/3</p>
+          <small>5m ago</small>
+        </div>
+      </div>
+
+      <div class="activity-item">
+        <div class="circle-icon purple">PM</div>
+
+        <div>
+          <p>Approved TV03PM/5</p>
+          <small>15m ago</small>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="workload-card">
+
+      <div class="card-header">
+        <h4>Team Workload</h4>
+      </div>
+
+      <div class="progress-item">
+
+        <span>Akshith J</span>
+
+        <div class="progress-bar">
+          <div class="progress-fill w-67"></div>
+        </div>
+
+        <p>67%</p>
+
+      </div>
+
+      <div class="progress-item">
+
+        <span>Akshith J</span>
+
+        <div class="progress-bar">
+          <div class="progress-fill w-52"></div>
+        </div>
+
+        <p>52%</p>
+
+      </div>
+
+      <div class="progress-item">
+
+        <span>Akshith J</span>
+
+        <div class="progress-bar">
+          <div class="progress-fill w-92"></div>
+        </div>
+
+        <p>92%</p>
+
+      </div>
+
+      <div class="progress-item">
+
+        <span>Akshith J</span>
+
+        <div class="progress-bar">
+          <div class="progress-fill w-77"></div>
+        </div>
+
+        <p>77%</p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="bottom-grid">
+
+    <div class="board-card">
+
+      <div class="card-header">
+        <h4>Project Status Board</h4>
+      </div>
+
+      <div class="board-columns">
+
+        <div class="board-column">
+
+          <h5>In Progress</h5>
+
+          <div class="board-task">CR Review</div>
+          <div class="board-task">DB Migration</div>
+          <div class="board-task">API Testing</div>
+
+        </div>
+
+        <div class="board-column">
+
+          <h5>In Review</h5>
+
+          <div class="board-task">UI Changes</div>
+
+        </div>
+
+        <div class="board-column">
+
+          <h5>Completed</h5>
+
+          <div class="board-task">SAP Integration</div>
+          <div class="board-task">Bug Fixes</div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="chart-card">
+
+      <div class="card-header">
+        <h4>Weekly Issue Trend</h4>
+      </div>
+
+      <div class="chart-container">
+        <canvas id="issueTrendChart"></canvas>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

@@ -1,0 +1,175 @@
+
+<form [formGroup]="workDetailsForm" (ngSubmit)="saveWorkDetails()">
+
+<div class="work-details-page">
+
+    <section class="form-section">
+
+        <div class="section-heading">
+            <span class="section-icon">▣</span>
+            <div>
+                <h3>Work Details</h3>
+                <p>Tell us about your organization and role.</p>
+            </div>
+        </div>
+
+        <div class="form-grid three-columns">
+
+            <div class="form-group">
+                <label>Company Name</label>
+                <div class="input-wrapper">
+                    <span class="field-icon">▣</span>
+                    <input type="text"
+                        formControlName="companyName"
+                        placeholder="Enter company name">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Employee ID <span>(Optional)</span></label>
+                <div class="input-wrapper">
+                    <span class="field-icon">▣</span>
+                    <input type="text"
+                        formControlName="employeeId"
+                        placeholder="Enter employee ID">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Department</label>
+                <div class="input-wrapper">
+                    <select formControlName="department">
+                        <option value="">Select department</option>
+                        <option value="IT">IT</option>
+                        <option value="Human Resources">Human Resources</option>
+                        <option value="Finance">Finance</option>
+                        <option value="Marketing">Marketing</option>
+                        <option value="Sales">Sales</option>
+                        <option value="Operations">Operations</option>
+                        <option value="Administration">Administration</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Designation</label>
+                <div class="input-wrapper">
+                    <select formControlName="designation">
+                        <option value="">Select designation</option>
+                        <option value="Software Engineer">Software Engineer</option>
+                        <option value="Senior Software Engineer">Senior Software Engineer</option>
+                        <option value="Team Lead">Team Lead</option>
+                        <option value="Project Manager">Project Manager</option>
+                        <option value="HR Executive">HR Executive</option>
+                        <option value="Manager">Manager</option>
+                        <option value="Director">Director</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Manager Name <span>(Optional)</span></label>
+                <div class="input-wrapper">
+                    <span class="field-icon">♙</span>
+                    <input type="text"
+                        formControlName="managerName"
+                        placeholder="Enter manager name">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Work Email</label>
+                <div class="input-wrapper">
+                    <span class="field-icon">✉</span>
+                    <input type="email"
+                        formControlName="workEmail"
+                        placeholder="Enter work email">
+                </div>
+            </div>
+
+        </div>
+
+        <div class="form-grid two-columns role-row">
+
+            <div class="form-group">
+                <label>User Role</label>
+                <div class="input-wrapper">
+                    <span class="field-icon">♙</span>
+                    <select formControlName="userRole">
+                        <option value="">Select user role</option>
+                        <option value="Employee">Employee</option>
+                        <option value="Admin">Admin</option>
+                        <option value="Manager">Manager</option>
+                        <option value="HR">HR</option>
+                        <option value="Team Lead">Team Lead</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Access Level</label>
+                <div class="input-wrapper">
+                    <span class="field-icon">♙</span>
+                    <select formControlName="accessLevel">
+                        <option value="">Select access level</option>
+                        <option value="Basic Access">Basic Access</option>
+                        <option value="Standard Access">Standard Access</option>
+                        <option value="Advanced Access">Advanced Access</option>
+                        <option value="Full Access">Full Access</option>
+                    </select>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="form-group project-group">
+            <label>Project Assignment <span>(Optional)</span></label>
+
+            <div class="input-wrapper">
+                <span class="field-icon">▣</span>
+                <select multiple
+                    formControlName="projectAssignment"
+                    aria-label="Select projects">
+                    <option value="project1">Project 1</option>
+                    <option value="project2">Project 2</option>
+                    <option value="project3">Project 3</option>
+                </select>
+            </div>
+
+            <small>You can select multiple projects.</small>
+        </div>
+
+    </section>
+
+    <div class="security-banner">
+        <span class="security-icon">♢</span>
+        <span>Your information is secure with us.</span>
+
+        <div class="signin-text">
+            Already have an account?
+            <a routerLink="/login">Sign in</a>
+        </div>
+    </div>
+
+    <div class="form-actions">
+
+        <button type="button"
+            class="back-button"
+            (click)="goBack()">
+            <span>←</span>
+            Back
+        </button>
+
+        <button type="submit"
+            class="next-button"
+            [disabled]="isSaving">
+            {{ isSaving ? 'Saving...' : 'Next Step' }}
+            <span>→</span>
+        </button>
+
+    </div>
+
+</div>
+</form>

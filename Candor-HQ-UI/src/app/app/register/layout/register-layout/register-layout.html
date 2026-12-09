@@ -1,0 +1,28 @@
+<div class="register-wrapper">
+
+    <app-left-sidebar></app-left-sidebar>
+
+    <div class="right-panel">
+
+        <div class="basic-page-heading">
+            <h2>Create Your Account</h2>
+            <p>Fill in the details below to get started.</p>
+        </div>
+
+        <!-- Stepper Header -->
+        <mat-stepper [selectedIndex]="currentStep - 1" [linear]="false">
+
+            <mat-step label="Basic Information"></mat-step>
+
+            <mat-step label="Work Details"></mat-step>
+
+            <mat-step label="Security"></mat-step>
+
+        </mat-stepper>
+
+        <!-- Actual page content -->
+        <router-outlet></router-outlet>
+
+    </div>
+
+</div>
