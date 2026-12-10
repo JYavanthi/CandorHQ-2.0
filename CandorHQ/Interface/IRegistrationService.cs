@@ -1,5 +1,4 @@
-﻿
-using CandorHQ.Modules;
+﻿using CandorHQ.Modules;
 
 namespace CandorHQ.Interface
 {
@@ -7,5 +6,7 @@ namespace CandorHQ.Interface
     {
         Task<(bool Success, string Message, int? UserId)> RegisterAsync(
             UserRegistration user);
+
+        Task<List<UserRegistration>> GetActiveUsersAsync();
     }
 }

@@ -1,0 +1,537 @@
+
+<div class="project-details-wrapper">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <button class="back-btn" (click)="goBack()">
+        <i class="fa fa-arrow-left"></i>
+        BACK
+      </button>
+
+      <div class="page-title">
+        <i class="fa fa-project-diagram"></i>
+        <h2>PROJECT MANAGEMENT</h2>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="message-box" *ngIf="isLoading">
+    <i class="fa fa-spinner fa-spin"></i>
+    Loading project details...
+  </div>
+
+  <!-- Error -->
+  <div class="message-box error-message" *ngIf="!isLoading && errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <ng-container *ngIf="!isLoading && project">
+
+    <!-- Project Summary -->
+    <div class="project-summary">
+
+      <div class="summary-heading">
+        <span>Project Name:</span>
+        <strong>{{ project.projectName || '-' }}</strong>
+      </div>
+
+      <div class="summary-cards">
+
+        <div class="summary-card">
+          <span>PROJECT CODE</span>
+          <strong>{{ project.projectCode || '-' }}</strong>
+        </div>
+
+        <div class="summary-card">
+          <span>START DATE</span>
+          <strong>
+            {{ project.startDt ? (project.startDt | date:'dd/MMM/yyyy') : '-' }}
+          </strong>
+        </div>
+
+        <div class="summary-card">
+          <span>END DATE</span>
+          <strong>
+            {{ project.endDt ? (project.endDt | date:'dd/MMM/yyyy') : '-' }}
+          </strong>
+        </div>
+
+        <div class="summary-card">
+          <span>STATUS</span>
+          <strong>
+            <span class="status" [ngClass]="getStatusClass(project.status)">
+              {{ project.status || 'Not Available' }}
+            </span>
+          </strong>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="project-tabs">
+
+      <button
+        class="tab-btn"
+        [class.active]="activeTab === 'details'"
+        (click)="selectTab('details')">
+        DETAILS
+      </button>
+
+      <button
+        class="tab-btn"
+        [class.active]="activeTab === 'members'"
+        (click)="selectTab('members')">
+        MEMBERS
+      </button>
+
+<button
+  class="tab-btn"
+  [class.active]="activeTab === 'milestones'"
+  (click)="selectTab('milestones')">
+  MILESTONES
+</button>
+<button
+  class="tab-btn"
+  [class.active]="activeTab === 'tasks'"
+  (click)="selectTab('tasks')">
+  TASKS
+</button>
+<button
+  class="tab-btn"
+  [class.active]="activeTab === 'issue-tracker'"
+  (click)="selectTab('issue-tracker')">
+  ISSUE TRACKER
+</button>
+<button
+  class="tab-btn"
+  [class.active]="activeTab === 'checklist'"
+  (click)="selectTab('checklist')">
+  CHECKLIST
+</button>
+    </div>
+
+    <!-- Details Content -->
+    <div class="details-card" *ngIf="activeTab === 'details'">
+
+      <div class="section-heading">
+        <i class="fa fa-info-circle"></i>
+        PROJECT INFORMATION
+      </div>
+
+      <div class="details-grid">
+
+        <div class="form-field">
+          <label>Project Location</label>
+          <input type="text" [value]="project.plantId ?? '-'" readonly>
+        </div>
+
+        <div class="form-field">
+          <label>Project Name / Title</label>
+          <input type="text" [value]="project.projectName || '-'" readonly>
+        </div>
+
+        <div class="form-field">
+          <label>Project Owner ID</label>
+          <input type="text" [value]="project.projectOwner ?? '-'" readonly>
+        </div>
+
+        <div class="form-field">
+          <label>Project Start Date</label>
+          <input
+            type="text"
+            [value]="project.startDt ? (project.startDt | date:'dd/MM/yyyy') : '-'"
+            readonly>
+        </div>
+
+        <div class="form-field">
+          <label>Project End Date</label>
+          <input
+            type="text"
+            [value]="project.endDt ? (project.endDt | date:'dd/MM/yyyy') : '-'"
+            readonly>
+        </div>
+
+        <div class="form-field">
+          <label>Project Group ID</label>
+          <input type="text" [value]="project.projectGroupId ?? '-'" readonly>
+        </div>
+
+        <div class="form-field">
+          <label>Estimated Hours</label>
+          <input type="text" [value]="project.estimateHrs ?? '-'" readonly>
+        </div>
+
+        <div class="form-field">
+          <label>Estimated Cost</label>
+          <input type="text" [value]="project.estimateCost ?? '-'" readonly>
+        </div>
+
+        <div class="form-field">
+          <label>Actual Hours</label>
+          <input type="text" [value]="project.actualHrs ?? '-'" readonly>
+        </div>
+
+        <div class="form-field">
+          <label>Actual Cost</label>
+          <input type="text" [value]="project.actualCost ?? '-'" readonly>
+        </div>
+
+        <div class="form-field">
+          <label>Sponsor</label>
+          <input type="text" [value]="project.sponser || '-'" readonly>
+        </div>
+
+        <div class="form-field">
+          <label>Project Status</label>
+          <input type="text" [value]="project.status || '-'" readonly>
+        </div>
+
+      </div>
+
+      <!-- Deliverables -->
+      <div class="full-field">
+        <label>Deliverables</label>
+        <textarea rows="3" readonly>{{ project.deliverables || '-' }}</textarea>
+      </div>
+
+      <!-- Project Description -->
+      <div class="full-field">
+        <label>Brief Description of the Project</label>
+        <textarea rows="4" readonly>{{ project.projectDesc || '-' }}</textarea>
+      </div>
+
+      <!-- Additional Notes -->
+      <div class="full-field">
+        <label>Additional Notes</label>
+        <textarea rows="4" readonly>{{ project.additionalNotes || '-' }}</textarea>
+      </div>
+
+    </div>
+
+    <!-- Members Content -->
+    <div class="details-card members-card" *ngIf="activeTab === 'members'">
+
+      <div class="members-header">
+
+        <div class="section-heading">
+          <i class="fa fa-users"></i>
+          PROJECT MEMBERS
+        </div>
+
+        <button
+          type="button"
+          class="add-member-btn"
+          (click)="openAddMemberForm()">
+          <i class="fa fa-plus"></i>
+          ADD MEMBER
+        </button>
+
+      </div>
+
+      <!-- Success Message -->
+      <div class="success-message" *ngIf="memberSuccessMessage">
+        <i class="fa fa-check-circle"></i>
+        {{ memberSuccessMessage }}
+      </div>
+
+      <!-- Loading Members -->
+      <div class="message-box" *ngIf="isMembersLoading">
+        <i class="fa fa-spinner fa-spin"></i>
+        Loading project members...
+      </div>
+
+      <!-- Members Error -->
+      <div
+        class="message-box error-message"
+        *ngIf="!isMembersLoading && membersErrorMessage">
+        {{ membersErrorMessage }}
+      </div>
+
+      <!-- Members Table -->
+      <div
+        class="members-table-wrapper"
+        *ngIf="!isMembersLoading && !membersErrorMessage">
+
+        <table class="members-table" *ngIf="members.length > 0">
+
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>EMPLOYEE ID</th>
+              <th>ROLE</th>
+              <th>TYPE</th>
+              <th>RESPONSIBLE</th>
+              <th>ACCOUNTABLE</th>
+              <th>CONSULTED</th>
+              <th>INFORMED</th>
+              <th>ACTIONS</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let member of members; let i = index">
+
+              <td>{{ i + 1 }}</td>
+              <td>{{ member.empId }}</td>
+              <td>{{ member.role || '-' }}</td>
+              <td>{{ member.type || '-' }}</td>
+
+              <td>
+                <span [class.yes-status]="member.responsible">
+                  {{ member.responsible ? 'Yes' : 'No' }}
+                </span>
+              </td>
+
+              <td>
+                <span [class.yes-status]="member.accountable">
+                  {{ member.accountable ? 'Yes' : 'No' }}
+                </span>
+              </td>
+
+              <td>
+                <span [class.yes-status]="member.consulted">
+                  {{ member.consulted ? 'Yes' : 'No' }}
+                </span>
+              </td>
+
+              <td>
+                <span [class.yes-status]="member.informed">
+                  {{ member.informed ? 'Yes' : 'No' }}
+                </span>
+              </td>
+
+              <!-- Actions -->
+              <td>
+                <div class="member-actions">
+
+                  <button
+                    type="button"
+                    class="edit-member-btn"
+                    title="Edit Member"
+                    [disabled]="deletingMemberId === member.prMemberId"
+                    (click)="editProjectMember(member)">
+                    Edit
+                  </button>
+
+                  <button
+                    type="button"
+                    class="delete-member-btn"
+                    title="Delete Member"
+                    [disabled]="deletingMemberId === member.prMemberId"
+                    (click)="deleteProjectMember(member)">
+                    {{ deletingMemberId === member.prMemberId
+                      ? 'Deleting...'
+                      : 'Delete' }}
+                  </button>
+
+                </div>
+              </td>
+
+            </tr>
+          </tbody>
+
+        </table>
+
+        <!-- Empty Members -->
+        <div class="empty-members" *ngIf="members.length === 0">
+          <i class="fa fa-users"></i>
+          <h3>No Members Found</h3>
+          <p>No members have been assigned to this project yet.</p>
+        </div>
+
+      </div>
+
+    </div>
+
+  </ng-container>
+
+
+
+<div class="details-card milestones-card" *ngIf="activeTab === 'milestones'">
+
+<app-milestones
+  [projectMgmtId]="project?.projectMgmtId ?? 0">
+</app-milestones>
+</div>
+
+
+<!-- TASKS CONTENT -->
+<div class="details-card tasks-card" *ngIf="activeTab === 'tasks'">
+  <app-tasks
+    [projectMgmtId]="project?.projectMgmtId ?? 0">
+  </app-tasks>
+</div>
+
+<div class="details-card" *ngIf="activeTab === 'issue-tracker'">
+  <app-issue-tracker
+    [projectMgmtId]="project?.projectMgmtId ?? 0">
+  </app-issue-tracker>
+</div>
+
+<div class="details-card" *ngIf="activeTab === 'checklist'">
+  <app-checklist
+    [projectMgmtId]="project?.projectMgmtId ?? 0">
+  </app-checklist>
+</div>  <!-- Add / Edit Member Popup -->
+  <div class="modal-overlay" *ngIf="showAddMemberForm">
+
+    <div class="add-member-modal">
+
+      <!-- Modal Header -->
+      <div class="modal-header">
+
+        <div>
+          <h3>
+            {{ isEditMode ? 'Edit Project Member' : 'Add Project Member' }}
+          </h3>
+
+          <p>
+            {{ isEditMode
+              ? 'Update employee project responsibilities.'
+              : 'Assign an employee to this project.' }}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="modal-close-btn"
+          [disabled]="isSavingMember"
+          (click)="closeAddMemberForm()">
+          <i class="fa fa-times"></i>
+        </button>
+
+      </div>
+
+      <!-- Member Form -->
+      <form [formGroup]="memberForm" (ngSubmit)="addProjectMember()">
+
+        <div class="modal-body">
+
+          <!-- API Error -->
+          <div class="form-error-message" *ngIf="addMemberErrorMessage">
+            {{ addMemberErrorMessage }}
+          </div>
+
+          <!-- Employee ID -->
+          <div class="modal-field">
+            <label>Employee ID <span>*</span></label>
+
+            <input
+              type="number"
+              formControlName="empId"
+              placeholder="Enter employee ID">
+
+            <small
+              class="validation-error"
+              *ngIf="memberForm.get('empId')?.touched && memberForm.get('empId')?.invalid">
+              Please enter a valid employee ID.
+            </small>
+          </div>
+
+          <!-- Role -->
+          <div class="modal-field">
+            <label>Role <span>*</span></label>
+
+            <input
+              type="text"
+              formControlName="role"
+              placeholder="Example: Developer, Tester, Manager">
+
+            <small
+              class="validation-error"
+              *ngIf="memberForm.get('role')?.touched && memberForm.get('role')?.invalid">
+              Role is required.
+            </small>
+          </div>
+
+          <!-- Type -->
+          <div class="modal-field">
+            <label>Member Type <span>*</span></label>
+
+            <select formControlName="type">
+              <option value="">Select member type</option>
+              <option value="Internal">Internal</option>
+              <option value="External">External</option>
+            </select>
+
+            <small
+              class="validation-error"
+              *ngIf="memberForm.get('type')?.touched && memberForm.get('type')?.invalid">
+              Please select member type.
+            </small>
+          </div>
+
+          <!-- RACI -->
+          <div class="raci-section">
+
+            <h4>RACI Responsibilities</h4>
+
+            <p>Select the responsibilities assigned to this member.</p>
+
+            <div class="raci-options">
+
+              <label class="raci-option">
+                <input type="checkbox" formControlName="responsible">
+                <span>Responsible</span>
+              </label>
+
+              <label class="raci-option">
+                <input type="checkbox" formControlName="accountable">
+                <span>Accountable</span>
+              </label>
+
+              <label class="raci-option">
+                <input type="checkbox" formControlName="consulted">
+                <span>Consulted</span>
+              </label>
+
+              <label class="raci-option">
+                <input type="checkbox" formControlName="informed">
+                <span>Informed</span>
+              </label>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="modal-footer">
+
+          <button
+            type="button"
+            class="cancel-btn"
+            [disabled]="isSavingMember"
+            (click)="closeAddMemberForm()">
+            CANCEL
+          </button>
+
+          <button
+            type="submit"
+            class="save-member-btn"
+            [disabled]="isSavingMember">
+
+            <i
+              class="fa"
+              [ngClass]="isSavingMember ? 'fa-spinner fa-spin' : 'fa-save'">
+            </i>
+
+            {{ isSavingMember
+              ? (isEditMode ? 'UPDATING...' : 'SAVING...')
+              : (isEditMode ? 'UPDATE MEMBER' : 'SAVE MEMBER') }}
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+</div>

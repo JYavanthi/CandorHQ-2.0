@@ -1,0 +1,435 @@
+
+<div class="issue-tracker-container">
+
+  <!-- Header -->
+  <div class="issue-header">
+    <div>
+      <h2>Issue Tracker</h2>
+      <p>Track, manage and resolve project issues.</p>
+    </div>
+
+    <button type="button" class="btn-primary" (click)="openAddForm()">
+      + Add Issue
+    </button>
+  </div>
+
+  <!-- Messages -->
+  <div class="alert-success" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+
+  <div class="alert-error" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Issues Table -->
+  <div class="issue-table-wrapper">
+    <table class="issue-table">
+      <thead>
+        <tr>
+          <th>Issue Code</th>
+          <th>Description</th>
+          <th>Project Level</th>
+          <th>Priority</th>
+          <th>Impact</th>
+          <th>Issue Owner</th>
+          <th>Assigned To</th>
+          <th>Status</th>
+          <th>Date Opened</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let issue of issues">
+          <td>{{ issue.issueCode || '-' }}</td>
+
+          <td class="description-cell">
+            {{ issue.description || '-' }}
+          </td>
+
+          <td>{{ issue.projectLevel || '-' }}</td>
+
+          <td>
+            <span class="priority-badge"
+                  [ngClass]="getPriorityClass(issue.priority)">
+              {{ issue.priority || '-' }}
+            </span>
+          </td>
+
+          <td>
+            <span class="impact-badge"
+                  [ngClass]="getImpactClass(issue.impact)">
+              {{ issue.impact || '-' }}
+            </span>
+          </td>
+
+          <td>{{ getUserName(issue.issueOwner) }}</td>
+
+          <td>{{ getUserName(issue.assignedTo) }}</td>
+
+          <td>
+            <span class="status-badge"
+                  [ngClass]="getStatusClass(issue.status)">
+              {{ issue.status || '-' }}
+            </span>
+          </td>
+
+          <td>{{ issue.dateOpened | date:'dd MMM yyyy' }}</td>
+
+          <td>
+            <div class="action-buttons">
+              <button type="button"
+                      class="btn-edit"
+                      (click)="editIssue(issue)">
+                Edit
+              </button>
+
+              <button type="button"
+                      class="btn-delete"
+                      (click)="deleteIssue(issue)">
+                Delete
+              </button>
+            </div>
+          </td>
+        </tr>
+
+        <tr *ngIf="!isLoading && issues.length === 0">
+          <td colspan="10" class="empty-state">
+            No issues found for this project.
+          </td>
+        </tr>
+
+        <tr *ngIf="isLoading">
+          <td colspan="10" class="empty-state">
+            Loading issues...
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Add / Edit Issue Modal -->
+  <div class="modal-overlay" *ngIf="showForm">
+    <div class="issue-modal">
+
+      <!-- Modal Header -->
+      <div class="modal-header">
+        <div>
+          <h3>{{ isEditMode ? 'Edit Issue' : 'Add New Issue' }}</h3>
+          <p>
+            {{ isEditMode ? 'Update issue information' : 'Enter the issue details below' }}
+          </p>
+        </div>
+
+        <button type="button"
+                class="close-btn"
+                (click)="closeForm()">
+          &times;
+        </button>
+      </div>
+
+      <!-- Modal Form -->
+      <form [formGroup]="issueForm" (ngSubmit)="saveIssue()">
+
+        <div class="modal-body">
+
+          <!-- Issue Information -->
+          <div class="form-section-title">
+            Issue Information
+          </div>
+
+          <div class="form-grid">
+
+            <!-- Issue Code -->
+            <div class="form-group">
+              <label>Issue Code</label>
+              <input type="text"
+                     formControlName="issueCode"
+                     placeholder="Enter issue code">
+            </div>
+
+            <!-- Project Level -->
+            <div class="form-group">
+              <label>Project Level <span class="required">*</span></label>
+
+              <select formControlName="projectLevel">
+                <option value="">Select project level</option>
+                <option value="Project">Project</option>
+                <option value="Task">Task</option>
+                <option value="Subtask">Subtask</option>
+              </select>
+
+              <small class="validation-error"
+                     *ngIf="issueForm.get('projectLevel')?.touched && issueForm.get('projectLevel')?.invalid">
+                Project level is required.
+              </small>
+            </div>
+
+            <!-- Description -->
+            <div class="form-group full-width">
+              <label>Description <span class="required">*</span></label>
+
+              <textarea formControlName="description"
+                        rows="3"
+                        placeholder="Enter issue description">
+              </textarea>
+
+              <small class="validation-error"
+                     *ngIf="issueForm.get('description')?.touched && issueForm.get('description')?.invalid">
+                Description is required.
+              </small>
+            </div>
+
+            <!-- Milestone -->
+            <div class="form-group">
+              <label>Milestone</label>
+
+              <select formControlName="mileStoneId">
+                <option [ngValue]="null">Select milestone</option>
+
+                <option *ngFor="let milestone of milestones"
+                        [ngValue]="milestone.projMilestoneId">
+                  {{ milestone.milestoneTitle }}
+                </option>
+              </select>
+            </div>
+
+            <!-- Task -->
+            <div class="form-group">
+              <label>Task</label>
+
+              <select formControlName="taskId">
+                <option [ngValue]="null">Select task</option>
+
+                <option *ngFor="let task of tasks"
+                        [ngValue]="task.taskId">
+                  {{ task.taskTitle }}
+                </option>
+              </select>
+            </div>
+
+            <!-- Subtask -->
+            <div class="form-group">
+              <label>Subtask ID</label>
+
+              <input type="number"
+                     formControlName="subTaskId"
+                     placeholder="Enter subtask ID">
+            </div>
+
+            <!-- Priority -->
+            <div class="form-group">
+              <label>Priority <span class="required">*</span></label>
+
+              <select formControlName="priority">
+                <option value="">Select priority</option>
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+                <option value="Critical">Critical</option>
+              </select>
+
+              <small class="validation-error"
+                     *ngIf="issueForm.get('priority')?.touched && issueForm.get('priority')?.invalid">
+                Priority is required.
+              </small>
+            </div>
+
+            <!-- Impact -->
+            <div class="form-group">
+              <label>Impact <span class="required">*</span></label>
+
+              <select formControlName="impact">
+                <option value="">Select impact</option>
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+              </select>
+
+              <small class="validation-error"
+                     *ngIf="issueForm.get('impact')?.touched && issueForm.get('impact')?.invalid">
+                Impact is required.
+              </small>
+            </div>
+
+            <!-- Status -->
+            <div class="form-group">
+              <label>Status <span class="required">*</span></label>
+
+              <select formControlName="status">
+                <option value="">Select status</option>
+                <option value="Open">Open</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Resolved">Resolved</option>
+                <option value="Closed">Closed</option>
+              </select>
+
+              <small class="validation-error"
+                     *ngIf="issueForm.get('status')?.touched && issueForm.get('status')?.invalid">
+                Status is required.
+              </small>
+            </div>
+
+          </div>
+
+          <!-- Ownership & Assignment -->
+          <div class="form-section-title">
+            Ownership & Assignment
+          </div>
+
+          <div class="form-grid">
+
+            <!-- Issue Owner -->
+            <div class="form-group">
+              <label>Issue Owner <span class="required">*</span></label>
+
+              <select formControlName="issueOwner">
+                <option [ngValue]="null">Select issue owner</option>
+
+                <option *ngFor="let user of users"
+                        [ngValue]="user.userId">
+                  {{ user.firstName }} {{ user.lastName }}
+                </option>
+              </select>
+
+              <small class="validation-error"
+                     *ngIf="issueForm.get('issueOwner')?.touched && issueForm.get('issueOwner')?.invalid">
+                Issue owner is required.
+              </small>
+            </div>
+
+            <!-- Department -->
+            <div class="form-group">
+              <label>Department</label>
+
+              <input type="text"
+                     formControlName="department"
+                     placeholder="Enter department">
+            </div>
+
+            <!-- Assigned To -->
+            <div class="form-group">
+              <label>Assigned To <span class="required">*</span></label>
+
+              <select formControlName="assignedTo">
+                <option [ngValue]="null">Select assigned user</option>
+
+                <option *ngFor="let user of users"
+                        [ngValue]="user.userId">
+                  {{ user.firstName }} {{ user.lastName }}
+                </option>
+              </select>
+
+              <small class="validation-error"
+                     *ngIf="issueForm.get('assignedTo')?.touched && issueForm.get('assignedTo')?.invalid">
+                Assigned To is required.
+              </small>
+            </div>
+
+            <!-- Assigned By -->
+            <div class="form-group">
+              <label>Assigned By</label>
+
+              <select formControlName="assignedBy">
+                <option [ngValue]="null">Select assigned by</option>
+
+                <option *ngFor="let user of users"
+                        [ngValue]="user.userId">
+                  {{ user.firstName }} {{ user.lastName }}
+                </option>
+              </select>
+            </div>
+
+            <!-- Assigned On -->
+            <div class="form-group">
+              <label>Assigned On</label>
+
+              <input type="date"
+                     formControlName="assignedOn">
+            </div>
+
+          </div>
+
+          <!-- Issue Dates -->
+          <div class="form-section-title">
+            Issue Dates
+          </div>
+
+          <div class="form-grid">
+
+            <!-- Date Opened -->
+            <div class="form-group">
+              <label>Date Opened <span class="required">*</span></label>
+
+              <input type="date"
+                     formControlName="dateOpened">
+
+              <small class="validation-error"
+                     *ngIf="issueForm.get('dateOpened')?.touched && issueForm.get('dateOpened')?.invalid">
+                Date opened is required.
+              </small>
+            </div>
+
+            <!-- Date Closed -->
+            <div class="form-group">
+              <label>Date Closed</label>
+
+              <input type="date"
+                     formControlName="dateClosed">
+            </div>
+
+            <!-- Completion Date -->
+            <div class="form-group">
+              <label>Completion Date</label>
+
+              <input type="date"
+                     formControlName="completionDate">
+            </div>
+
+            <!-- Notes -->
+            <div class="form-group full-width">
+              <label>Notes</label>
+
+              <textarea formControlName="notes"
+                        rows="3"
+                        placeholder="Enter additional notes">
+              </textarea>
+            </div>
+
+          </div>
+
+          <!-- Form Error -->
+          <div class="alert-error form-error" *ngIf="formErrorMessage">
+            {{ formErrorMessage }}
+          </div>
+
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="modal-footer">
+
+          <button type="button"
+                  class="btn-cancel"
+                  [disabled]="isSaving"
+                  (click)="closeForm()">
+            Cancel
+          </button>
+
+          <button type="submit"
+                  class="btn-primary"
+                  [disabled]="isSaving">
+
+            {{ isSaving
+                ? 'Saving...'
+                : (isEditMode ? 'Update Issue' : 'Save Issue') }}
+
+          </button>
+
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+</div>

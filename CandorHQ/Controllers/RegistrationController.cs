@@ -60,5 +60,36 @@ namespace CandorHQ.Controllers
                 });
             }
         }
+
+        [HttpGet("GetActiveUsers")]
+        public async Task<IActionResult> GetActiveUsers()
+        {
+            try
+            {
+                var users = await _registrationService.GetActiveUsersAsync();
+
+                return Ok(new
+                {
+                    success = true,
+                    data = users.Select(x => new
+                    {
+                        x.UserId,
+                        x.FirstName,
+                        x.LastName,
+                        x.EmailAddress,
+                        x.Designation
+                    })
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "Error fetching registered users.",
+                    error = ex.Message
+                });
+            }
+        }
     }
 }

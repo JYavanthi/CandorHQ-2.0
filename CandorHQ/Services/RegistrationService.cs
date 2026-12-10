@@ -1,5 +1,4 @@
-﻿
-using CandorHQ.Interface;
+﻿using CandorHQ.Interface;
 using CandorHQ.Modules;
 using Microsoft.AspNetCore.Identity;
 
@@ -39,10 +38,8 @@ namespace CandorHQ.Services
             if (await _repository.EmailExistsAsync(user.EmailAddress))
                 return (false, "Email address already registered.", null);
 
-            // Hash the password before saving.
             user.Password = _passwordHasher.HashPassword(user, user.Password);
 
-            // Set server-controlled values.
             user.UserId = 0;
             user.IsActive = true;
             user.IsDeleted = false;
@@ -51,6 +48,11 @@ namespace CandorHQ.Services
             int userId = await _repository.RegisterAsync(user);
 
             return (true, "Registration successful.", userId);
+        }
+
+        public async Task<List<UserRegistration>> GetActiveUsersAsync()
+        {
+            return await _repository.GetActiveUsersAsync();
         }
     }
 }

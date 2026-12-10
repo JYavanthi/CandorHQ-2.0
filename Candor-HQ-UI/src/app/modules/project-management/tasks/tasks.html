@@ -1,0 +1,499 @@
+
+<div class="tasks-container">
+
+  <!-- HEADER -->
+  <div class="tasks-header">
+    <div>
+      <h2>Project Tasks</h2>
+      <p>Manage and track all tasks associated with this project.</p>
+    </div>
+
+    <button type="button" class="add-task-btn" (click)="openAddForm()">
+      <span>+</span> Add Task
+    </button>
+  </div>
+
+  <!-- SUCCESS MESSAGE -->
+  <div class="alert success-alert" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+
+  <!-- ERROR MESSAGE -->
+  <div class="alert error-alert" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading-container" *ngIf="isLoading">
+    <div class="loader"></div>
+    <p>Loading tasks...</p>
+  </div>
+
+  <!-- TASK TABLE -->
+  <div class="tasks-table-wrapper" *ngIf="!isLoading">
+
+    <table class="tasks-table" *ngIf="tasks.length > 0">
+      <thead>
+        <tr>
+          <th>Task</th>
+          <th>Milestone</th>
+          <th>Owner</th>
+          <th>Assigned To</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Start Date</th>
+          <th>End Date</th>
+          <th>Duration</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let task of tasks">
+
+          <td>
+            <div class="task-title-cell">
+              <strong>{{ task.taskTitle || '-' }}</strong>
+              <small *ngIf="task.taskCode">{{ task.taskCode }}</small>
+              <small *ngIf="task.taskDesc">{{ task.taskDesc }}</small>
+            </div>
+          </td>
+
+          <td>{{ getMilestoneName(task.milestoneId) }}</td>
+
+          <td>{{ getUserName(task.owner) }}</td>
+
+          <td>{{ getUserName(task.assignTo) }}</td>
+
+          <td>
+            <span class="priority-badge"
+                  [ngClass]="getPriorityClass(task.priority)">
+              {{ task.priority || 'Medium' }}
+            </span>
+          </td>
+
+          <td>
+            <span class="status-badge"
+                  [ngClass]="getStatusClass(task.status)">
+              {{ task.status || 'Pending' }}
+            </span>
+          </td>
+
+          <td>{{ task.startDt | date:'dd MMM yyyy' }}</td>
+
+          <td>{{ task.endDt | date:'dd MMM yyyy' }}</td>
+
+          <td>{{ task.duration }} days</td>
+
+          <td>
+            <div class="action-buttons">
+              <button
+                type="button"
+                class="edit-btn"
+                (click)="editTask(task)">
+                Edit
+              </button>
+
+              <button
+                type="button"
+                class="delete-btn"
+                [disabled]="deletingTaskId === task.taskId"
+                (click)="deleteTask(task)">
+                {{ deletingTaskId === task.taskId ? 'Deleting...' : 'Delete' }}
+              </button>
+            </div>
+          </td>
+
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- EMPTY STATE -->
+    <div class="empty-state" *ngIf="tasks.length === 0">
+      <div class="empty-icon">☷</div>
+      <h3>No Tasks Found</h3>
+      <p>There are no tasks added to this project yet.</p>
+
+      <button type="button" class="add-task-btn" (click)="openAddForm()">
+        + Add First Task
+      </button>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ADD / EDIT TASK MODAL -->
+<div class="modal-overlay" *ngIf="showForm">
+
+  <div class="task-modal">
+
+    <!-- MODAL HEADER -->
+    <div class="modal-header">
+      <div>
+        <h2>{{ isEditMode ? 'Edit Task' : 'Add New Task' }}</h2>
+        <p>
+          {{ isEditMode ? 'Update task information' : 'Enter the task details below' }}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="close-btn"
+        [disabled]="isSaving"
+        (click)="closeForm()">
+        &times;
+      </button>
+    </div>
+
+    <!-- FORM -->
+    <form [formGroup]="taskForm" (ngSubmit)="saveTask()">
+
+      <div class="modal-body">
+
+        <!-- BASIC INFORMATION -->
+        <div class="form-section-title">Basic Information</div>
+
+        <div class="form-grid">
+
+          <!-- TASK TITLE -->
+          <div class="form-group full-width">
+            <label>Task Title <span>*</span></label>
+
+            <input
+              type="text"
+              formControlName="taskTitle"
+              placeholder="Enter task title">
+
+            <small class="validation-error"
+              *ngIf="taskForm.get('taskTitle')?.touched &&
+                     taskForm.get('taskTitle')?.hasError('required')">
+              Task title is required.
+            </small>
+          </div>
+
+          <!-- DESCRIPTION -->
+          <div class="form-group full-width">
+            <label>Description</label>
+
+            <textarea
+              rows="3"
+              formControlName="taskDesc"
+              placeholder="Enter task description">
+            </textarea>
+          </div>
+
+          <!-- MILESTONE -->
+          <div class="form-group">
+            <label>Milestone <span>*</span></label>
+
+            <select formControlName="milestoneId">
+              <option [ngValue]="null">Select Milestone</option>
+
+              <option
+                *ngFor="let milestone of milestones"
+                [ngValue]="milestone.projMilestoneId">
+                {{ milestone.milestoneTitle }}
+              </option>
+            </select>
+
+            <small class="validation-error"
+              *ngIf="taskForm.get('milestoneId')?.touched &&
+                     taskForm.get('milestoneId')?.invalid">
+              Please select a milestone.
+            </small>
+          </div>
+
+          <!-- PRIORITY -->
+          <div class="form-group">
+            <label>Priority <span>*</span></label>
+
+            <select formControlName="priority">
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+            </select>
+
+            <small class="validation-error"
+              *ngIf="taskForm.get('priority')?.touched &&
+                     taskForm.get('priority')?.invalid">
+              Please select priority.
+            </small>
+          </div>
+
+          <!-- STATUS -->
+          <div class="form-group">
+            <label>Status <span>*</span></label>
+
+            <select formControlName="status">
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+              <option value="On Hold">On Hold</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+
+            <small class="validation-error"
+              *ngIf="taskForm.get('status')?.touched &&
+                     taskForm.get('status')?.invalid">
+              Please select status.
+            </small>
+          </div>
+
+          <!-- DURATION -->
+          <div class="form-group">
+            <label>Duration (Days) <span>*</span></label>
+
+            <input
+              type="number"
+              min="1"
+              formControlName="duration"
+              placeholder="Enter duration">
+
+            <small class="validation-error"
+              *ngIf="taskForm.get('duration')?.touched &&
+                     taskForm.get('duration')?.hasError('required')">
+              Duration is required.
+            </small>
+
+            <small class="validation-error"
+              *ngIf="taskForm.get('duration')?.touched &&
+                     taskForm.get('duration')?.hasError('min')">
+              Duration must be at least 1 day.
+            </small>
+          </div>
+
+        </div>
+
+        <!-- TASK ASSIGNMENT -->
+        <div class="form-section-title">Task Assignment</div>
+
+        <div class="form-grid">
+
+          <!-- OWNER -->
+          <div class="form-group">
+            <label>Owner <span>*</span></label>
+
+            <select formControlName="owner">
+              <option [ngValue]="null">Select Owner</option>
+
+              <option *ngFor="let user of users" [ngValue]="user.userId">
+                {{ user.firstName }} {{ user.lastName }}
+              </option>
+            </select>
+
+            <small class="validation-error"
+              *ngIf="taskForm.get('owner')?.touched &&
+                     taskForm.get('owner')?.invalid">
+              Please select an owner.
+            </small>
+          </div>
+
+          <!-- ASSIGNED TO -->
+          <div class="form-group">
+            <label>Assign To <span>*</span></label>
+
+            <select formControlName="assignTo">
+              <option [ngValue]="null">Select Employee</option>
+
+              <option *ngFor="let user of users" [ngValue]="user.userId">
+                {{ user.firstName }} {{ user.lastName }}
+              </option>
+            </select>
+
+            <small class="validation-error"
+              *ngIf="taskForm.get('assignTo')?.touched &&
+                     taskForm.get('assignTo')?.invalid">
+              Please select an employee.
+            </small>
+          </div>
+
+          <!-- EMPLOYEE -->
+          <div class="form-group">
+            <label>Employee <span>*</span></label>
+
+            <select formControlName="empId">
+              <option [ngValue]="null">Select Employee</option>
+
+              <option *ngFor="let user of users" [ngValue]="user.userId">
+                {{ user.firstName }} {{ user.lastName }}
+              </option>
+            </select>
+
+            <small class="validation-error"
+              *ngIf="taskForm.get('empId')?.touched &&
+                     taskForm.get('empId')?.invalid">
+              Please select an employee.
+            </small>
+          </div>
+
+        </div>
+
+        <!-- SCHEDULE & COST -->
+        <div class="form-section-title">Schedule & Cost</div>
+
+        <div class="form-grid">
+
+          <!-- START DATE -->
+          <div class="form-group">
+            <label>Start Date <span>*</span></label>
+
+            <input
+              type="date"
+              formControlName="startDt">
+
+            <small class="validation-error"
+              *ngIf="taskForm.get('startDt')?.touched &&
+                     taskForm.get('startDt')?.invalid">
+              Start date is required.
+            </small>
+          </div>
+
+          <!-- END DATE -->
+          <div class="form-group">
+            <label>End Date <span>*</span></label>
+
+            <input
+              type="date"
+              formControlName="endDt">
+
+            <small class="validation-error"
+              *ngIf="taskForm.get('endDt')?.touched &&
+                     taskForm.get('endDt')?.invalid">
+              End date is required.
+            </small>
+          </div>
+
+          <!-- WORK HOURS -->
+          <div class="form-group">
+            <label>Work Hours</label>
+
+            <input
+              type="text"
+              formControlName="workHours"
+              placeholder="e.g. 8 hours">
+          </div>
+
+          <!-- PLANNED COST -->
+          <div class="form-group">
+            <label>Planned Cost</label>
+
+            <input
+              type="number"
+              min="0"
+              formControlName="plannedCost"
+              placeholder="Enter planned cost">
+          </div>
+
+          <!-- ACTUAL COST -->
+          <div class="form-group">
+            <label>Actual Cost</label>
+
+            <input
+              type="number"
+              min="0"
+              formControlName="actualCost"
+              placeholder="Enter actual cost">
+          </div>
+
+        </div>
+
+        <!-- RACI -->
+        <div class="form-section-title">Responsibilities (RACI)</div>
+
+        <div class="raci-options">
+
+          <label class="checkbox-item">
+            <input type="checkbox" formControlName="responsible">
+            <span>Responsible</span>
+          </label>
+
+          <label class="checkbox-item">
+            <input type="checkbox" formControlName="accountable">
+            <span>Accountable</span>
+          </label>
+
+          <label class="checkbox-item">
+            <input type="checkbox" formControlName="consulted">
+            <span>Consulted</span>
+          </label>
+
+          <label class="checkbox-item">
+            <input type="checkbox" formControlName="informed">
+            <span>Informed</span>
+          </label>
+
+        </div>
+
+        <!-- ADDITIONAL INFORMATION -->
+        <div class="form-section-title">Additional Information</div>
+
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label>Project Phase</label>
+
+            <input
+              type="text"
+              formControlName="projectphase"
+              placeholder="Enter project phase">
+          </div>
+
+          <div class="form-group">
+            <label>Dependency</label>
+
+            <input
+              type="text"
+              formControlName="dependency"
+              placeholder="Enter dependency">
+          </div>
+
+          <div class="form-group full-width">
+            <label>Additional Notes</label>
+
+            <textarea
+              rows="3"
+              formControlName="additionalNotes"
+              placeholder="Enter additional notes">
+            </textarea>
+          </div>
+
+          <div class="form-group full-width">
+            <label class="checkbox-item subtask-checkbox">
+              <input type="checkbox" formControlName="isSubtask">
+              <span>This is a subtask</span>
+            </label>
+          </div>
+
+        </div>
+
+        <!-- FORM ERROR -->
+        <div class="alert error-alert" *ngIf="formErrorMessage">
+          {{ formErrorMessage }}
+        </div>
+
+      </div>
+
+      <!-- MODAL FOOTER -->
+      <div class="modal-footer">
+
+        <button
+          type="button"
+          class="cancel-btn"
+          [disabled]="isSaving"
+          (click)="closeForm()">
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          class="save-btn"
+          [disabled]="isSaving">
+          {{ isSaving ? 'Saving...' : (isEditMode ? 'Update Task' : 'Save Task') }}
+        </button>
+
+      </div>
+
+    </form>
+  </div>
+</div>

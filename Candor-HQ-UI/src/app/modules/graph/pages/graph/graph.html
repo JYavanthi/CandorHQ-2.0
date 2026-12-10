@@ -31,7 +31,7 @@
   <!-- ACTIONS -->
   <div class="pm-actions">
 
-    <div class="pm-action-item">
+    <div class="pm-action-item" (click)="openNewProject()">
       <img src="assets/newProject.png" alt="">
       <span>NEW PROJECT</span>
     </div>
@@ -85,8 +85,10 @@
     <ng-container *ngIf="!isLoading && !errorMessage">
 
       <div
-        class="pm-row"
+        class="pm-row project-clickable"
         *ngFor="let project of projects; let i = index"
+        (click)="openProjectDetails(project)"
+        title="View Project Details"
       >
 
         <div>{{ i + 1 | number:'2.0' }}</div>

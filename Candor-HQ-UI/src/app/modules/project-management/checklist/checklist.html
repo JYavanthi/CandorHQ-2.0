@@ -1,0 +1,313 @@
+
+<div class="checklist-container">
+
+  <!-- Header -->
+  <div class="checklist-header">
+    <div>
+      <h2>Checklist</h2>
+      <p>Manage and track project checklist items.</p>
+    </div>
+
+    <button type="button"
+            class="btn-primary"
+            (click)="openAddForm()">
+      + Add Checklist
+    </button>
+  </div>
+
+  <!-- Success Message -->
+  <div class="alert-success" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+
+  <!-- Error Message -->
+  <div class="alert-error" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Checklist Table -->
+  <div class="checklist-table-wrapper">
+
+    <table class="checklist-table">
+
+      <thead>
+        <tr>
+          <th>Checklist Title</th>
+          <th>Description</th>
+          <th>Project Level</th>
+          <th>Milestone</th>
+          <th>Task</th>
+          <th>Created Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr *ngFor="let item of checkLists">
+
+          <td class="title-cell">
+            {{ item.checkListTitle || '-' }}
+          </td>
+
+          <td class="description-cell">
+            {{ item.description || '-' }}
+          </td>
+
+          <td>
+            <span class="level-badge">
+              {{ item.projectLevel || '-' }}
+            </span>
+          </td>
+
+          <td>
+            {{ getMilestoneName(item.mileStoneId) }}
+          </td>
+
+          <td>
+            {{ getTaskName(item.taskId) }}
+          </td>
+
+          <td>
+            {{ item.createdDt ? (item.createdDt | date:'dd MMM yyyy') : '-' }}
+          </td>
+
+          <td>
+            <div class="action-buttons">
+
+              <button type="button"
+                      class="btn-edit"
+                      (click)="editCheckList(item)">
+                Edit
+              </button>
+
+              <button type="button"
+                      class="btn-delete"
+                      (click)="deleteCheckList(item)">
+                Delete
+              </button>
+
+            </div>
+          </td>
+
+        </tr>
+
+        <!-- Loading -->
+        <tr *ngIf="isLoading">
+          <td colspan="7" class="empty-state">
+            Loading checklists...
+          </td>
+        </tr>
+
+        <!-- Empty -->
+        <tr *ngIf="!isLoading && checkLists.length === 0">
+          <td colspan="7" class="empty-state">
+            No checklist items found for this project.
+          </td>
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+
+  <!-- Add / Edit Modal -->
+  <div class="modal-overlay" *ngIf="showForm">
+
+    <div class="checklist-modal">
+
+      <!-- Modal Header -->
+      <div class="modal-header">
+
+        <div>
+          <h3>
+            {{ isEditMode ? 'Edit Checklist' : 'Add New Checklist' }}
+          </h3>
+
+          <p>
+            {{ isEditMode
+              ? 'Update checklist information'
+              : 'Enter the checklist details below' }}
+          </p>
+        </div>
+
+        <button type="button"
+                class="close-btn"
+                (click)="closeForm()">
+          &times;
+        </button>
+
+      </div>
+
+
+      <!-- Form -->
+      <form [formGroup]="checklistForm"
+            (ngSubmit)="saveCheckList()">
+
+        <div class="modal-body">
+
+          <!-- Checklist Information -->
+          <div class="form-section-title">
+            Checklist Information
+          </div>
+
+          <div class="form-grid">
+
+            <!-- Checklist Title -->
+            <div class="form-group full-width">
+
+              <label>
+                Checklist Title <span class="required">*</span>
+              </label>
+
+              <input type="text"
+                     formControlName="checkListTitle"
+                     placeholder="Enter checklist title">
+
+              <small class="validation-error"
+                     *ngIf="checklistForm.get('checkListTitle')?.touched &&
+                            checklistForm.get('checkListTitle')?.invalid">
+                Checklist title is required.
+              </small>
+
+            </div>
+
+
+            <!-- Project Level -->
+            <div class="form-group">
+
+              <label>
+                Project Level <span class="required">*</span>
+              </label>
+
+              <select formControlName="projectLevel">
+
+                <option value="">Select project level</option>
+                <option value="Project">Project</option>
+                <option value="Task">Task</option>
+                <option value="Subtask">Subtask</option>
+
+              </select>
+
+              <small class="validation-error"
+                     *ngIf="checklistForm.get('projectLevel')?.touched &&
+                            checklistForm.get('projectLevel')?.invalid">
+                Project level is required.
+              </small>
+
+            </div>
+
+
+            <!-- Milestone -->
+            <div class="form-group">
+
+              <label>Milestone</label>
+
+              <select formControlName="mileStoneId">
+
+                <option [ngValue]="null">Select milestone</option>
+
+                <option *ngFor="let milestone of milestones"
+                        [ngValue]="milestone.projMilestoneId">
+
+                  {{ milestone.milestoneTitle }}
+
+                </option>
+
+              </select>
+
+            </div>
+
+
+            <!-- Task -->
+            <div class="form-group">
+
+              <label>Task</label>
+
+              <select formControlName="taskId">
+
+                <option [ngValue]="null">Select task</option>
+
+                <option *ngFor="let task of tasks"
+                        [ngValue]="task.taskId">
+
+                  {{ task.taskTitle }}
+
+                </option>
+
+              </select>
+
+            </div>
+
+
+            <!-- Subtask ID -->
+            <div class="form-group">
+
+              <label>Subtask ID</label>
+
+              <input type="number"
+                     formControlName="subTaskId"
+                     placeholder="Enter subtask ID">
+
+            </div>
+
+
+            <!-- Description -->
+            <div class="form-group full-width">
+
+              <label>Description</label>
+
+              <textarea formControlName="description"
+                        rows="4"
+                        placeholder="Enter checklist description">
+              </textarea>
+
+            </div>
+
+          </div>
+
+
+          <!-- Form Error -->
+          <div class="alert-error form-error"
+               *ngIf="formErrorMessage">
+
+            {{ formErrorMessage }}
+
+          </div>
+
+        </div>
+
+
+        <!-- Modal Footer -->
+        <div class="modal-footer">
+
+          <button type="button"
+                  class="btn-cancel"
+                  [disabled]="isSaving"
+                  (click)="closeForm()">
+
+            Cancel
+
+          </button>
+
+          <button type="submit"
+                  class="btn-primary"
+                  [disabled]="isSaving">
+
+            {{ isSaving
+              ? 'Saving...'
+              : (isEditMode ? 'Update Checklist' : 'Save Checklist') }}
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+</div>

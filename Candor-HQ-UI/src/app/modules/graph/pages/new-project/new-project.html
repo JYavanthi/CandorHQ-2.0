@@ -1,0 +1,309 @@
+
+<div class="new-project-wrapper">
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <button type="button" class="back-btn" (click)="goBack()">
+      <i class="fa fa-arrow-left"></i>
+      BACK
+    </button>
+
+    <div class="page-title">
+      <i class="fa fa-folder-open"></i>
+      <h2>PROJECT MANAGEMENT</h2>
+    </div>
+  </div>
+
+  <div class="header-line"></div>
+
+  <!-- PROJECT FORM -->
+  <form [formGroup]="projectForm" (ngSubmit)="onSubmit()">
+
+    <div class="form-container">
+
+      <!-- PROJECT DETAILS -->
+      <div class="form-grid">
+
+        <!-- PROJECT LOCATION -->
+        <div class="form-group">
+          <label>Project Location <span>*</span></label>
+
+          <select
+            class="project-location-select"
+            formControlName="projectLocation"
+          >
+            <option value="">
+              {{ isLocationsLoading ? 'Loading locations...' : 'Select Project Location' }}
+            </option>
+
+            <option
+              *ngFor="let location of locations"
+              [value]="location.id"
+            >
+              {{ location.name }} ({{ location.code }})
+            </option>
+          </select>
+
+          <small *ngIf="submitted && projectForm.get('projectLocation')?.invalid">
+            Project Location is required.
+          </small>
+        </div>
+
+        <!-- PROJECT NAME -->
+        <div class="form-group">
+          <label>Project Name / Title <span>*</span></label>
+
+          <input
+            type="text"
+            formControlName="projectName"
+            placeholder="Enter Project Name"
+          />
+
+          <small *ngIf="submitted && projectForm.get('projectName')?.invalid">
+            Project Name is required.
+          </small>
+        </div>
+
+        <!-- PROJECT OWNER -->
+        <div class="form-group">
+          <label>Project Owner <span>*</span></label>
+
+          <input
+            type="number"
+            formControlName="projectOwner"
+            placeholder="Enter User ID"
+          />
+
+          <small *ngIf="submitted && projectForm.get('projectOwner')?.invalid">
+            Project Owner is required.
+          </small>
+        </div>
+
+        <!-- START DATE -->
+        <div class="form-group">
+          <label>Project Start Date <span>*</span></label>
+
+          <input
+            type="date"
+            formControlName="startDt"
+          />
+
+          <small *ngIf="submitted && projectForm.get('startDt')?.hasError('required')">
+            Start Date is required.
+          </small>
+        </div>
+
+        <!-- END DATE -->
+        <div class="form-group">
+          <label>Project End Date <span>*</span></label>
+
+          <input
+            type="date"
+            formControlName="endDt"
+            [min]="projectForm.get('startDt')?.value || null"
+          />
+
+          <small *ngIf="submitted && projectForm.get('endDt')?.hasError('required')">
+            End Date is required.
+          </small>
+
+          <small
+            *ngIf="submitted && projectForm.hasError('endDateBeforeStartDate')"
+            class="validation-error"
+          >
+            End Date cannot be earlier than Start Date.
+          </small>
+        </div>
+
+        <!-- PROJECT GROUP -->
+        <div class="form-group">
+          <label>Project Group <span>*</span></label>
+
+          <select
+            class="project-location-select"
+            formControlName="projectGroupId"
+          >
+            <option value="">
+              {{ isProjectGroupsLoading ? 'Loading project groups...' : 'Select Project Group' }}
+            </option>
+
+            <option
+              *ngFor="let group of projectGroups"
+              [value]="group.projectGroupId"
+            >
+              {{ group.projectGroupName }}
+            </option>
+          </select>
+
+          <small *ngIf="submitted && projectForm.get('projectGroupId')?.invalid">
+            Project Group is required.
+          </small>
+        </div>
+
+        <!-- ESTIMATED HOURS -->
+        <div class="form-group">
+          <label>Estimated Hrs <span>*</span></label>
+
+          <input
+            type="number"
+            formControlName="estimateHrs"
+            placeholder="00:00:00"
+          />
+
+          <small *ngIf="submitted && projectForm.get('estimateHrs')?.invalid">
+            Estimated Hours are required.
+          </small>
+        </div>
+
+        <!-- ACTUAL COST -->
+        <div class="form-group">
+          <label>Actual Cost</label>
+
+          <input
+            type="number"
+            formControlName="actualCost"
+            placeholder="₹ 0000"
+          />
+        </div>
+
+        <!-- ACTUAL HOURS -->
+        <div class="form-group">
+          <label>Actual Hrs</label>
+
+          <input
+            type="number"
+            formControlName="actualHrs"
+            placeholder="00:00:00"
+          />
+        </div>
+
+      </div>
+
+      <!-- DELIVERABLES -->
+      <div class="form-group full-width deliverables-group">
+        <label>Deliverables</label>
+
+        <div class="deliverables-input">
+          <input
+            type="text"
+            formControlName="deliverables"
+            placeholder="Enter Project Deliverables"
+          />
+
+          <button type="button" class="add-btn" title="Add Deliverable">
+            <i class="fa fa-plus"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- ATTACHMENT -->
+      <div class="form-group full-width attachment-group">
+        <label>Attachment</label>
+
+        <div class="attachment-row">
+          <input
+            type="file"
+            #fileInput
+            accept=".jpg,.jpeg,.png,.pdf"
+            (change)="onFileSelected($event)"
+          />
+
+          <button
+            type="button"
+            class="add-file-btn"
+            (click)="fileInput.click()"
+          >
+            ADD FILE
+          </button>
+        </div>
+
+        <div class="file-info" *ngIf="selectedFile">
+          <span>{{ selectedFile.name }}</span>
+
+          <button type="button" (click)="removeFile()">
+            Remove
+          </button>
+        </div>
+
+        <small class="file-hint">
+          Only JPG, PNG and PDF files are allowed.
+        </small>
+      </div>
+
+    </div>
+
+    <!-- DESCRIPTION -->
+    <div class="description-container">
+
+      <!-- BRIEF DESCRIPTION -->
+      <div class="editor-section">
+        <label>Brief Description Of The Project <span>*</span></label>
+
+        <div class="editor-toolbar">
+          <button type="button"><i class="fa fa-undo"></i></button>
+          <button type="button"><i class="fa fa-redo"></i></button>
+          <button type="button"><b>B</b></button>
+          <button type="button"><i>I</i></button>
+          <button type="button"><u>U</u></button>
+          <button type="button"><i class="fa fa-align-left"></i></button>
+          <button type="button"><i class="fa fa-align-center"></i></button>
+          <button type="button"><i class="fa fa-align-right"></i></button>
+        </div>
+
+        <textarea
+          formControlName="projectDesc"
+          placeholder="Enter Brief Description Of The Project..."
+        ></textarea>
+
+        <small *ngIf="submitted && projectForm.get('projectDesc')?.invalid">
+          Project Description is required.
+        </small>
+      </div>
+
+      <!-- ADDITIONAL NOTES -->
+      <div class="editor-section">
+        <label>Additional Notes</label>
+
+        <div class="editor-toolbar">
+          <button type="button"><i class="fa fa-undo"></i></button>
+          <button type="button"><i class="fa fa-redo"></i></button>
+          <button type="button"><b>B</b></button>
+          <button type="button"><i>U</i></button>
+          <button type="button"><u>U</u></button>
+          <button type="button"><i class="fa fa-align-left"></i></button>
+          <button type="button"><i class="fa fa-align-center"></i></button>
+          <button type="button"><i class="fa fa-align-right"></i></button>
+        </div>
+
+        <textarea
+          formControlName="additionalNotes"
+          placeholder="Enter Additional Notes..."
+        ></textarea>
+      </div>
+
+    </div>
+
+    <!-- FORM ACTIONS -->
+    <div class="form-actions">
+
+      <button
+        type="submit"
+        class="submit-btn"
+        [disabled]="isLoading"
+      >
+        {{ isLoading ? 'SUBMITTING...' : 'SUBMIT' }}
+      </button>
+
+      <button
+        type="button"
+        class="clear-btn"
+        (click)="clearForm()"
+      >
+        CLEAR
+      </button>
+
+    </div>
+
+  </form>
+
+</div>

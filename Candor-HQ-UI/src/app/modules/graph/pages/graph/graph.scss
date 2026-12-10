@@ -191,3 +191,12 @@
 .pending{
   background: #ff985f;
 }
+
+.project-clickable {
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.project-clickable:hover {
+  background-color: #eef5ff;
+}

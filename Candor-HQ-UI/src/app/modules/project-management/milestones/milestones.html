@@ -1,0 +1,354 @@
+
+<div class="milestones-container">
+
+  <!-- HEADER -->
+  <div class="milestones-header">
+    <div>
+      <h2>Project Milestones</h2>
+      <p>Track and manage important project milestones.</p>
+    </div>
+
+    <button
+      type="button"
+      class="add-milestone-btn"
+      (click)="openAddForm()">
+      + Add Milestone
+    </button>
+  </div>
+
+  <!-- SUCCESS MESSAGE -->
+  <div class="success-message" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+
+  <!-- ERROR MESSAGE -->
+  <div class="error-message" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading-state" *ngIf="isLoading">
+    Loading milestones...
+  </div>
+
+  <!-- TABLE -->
+  <div class="milestones-table-wrapper"
+       *ngIf="!isLoading && !errorMessage">
+
+    <table class="milestones-table" *ngIf="milestones.length > 0">
+
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>MILESTONE</th>
+          <th>OWNER</th>
+          <th>PRIORITY</th>
+          <th>START DATE</th>
+          <th>END DATE</th>
+          <th>STATUS</th>
+          <th>ACTIONS</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let milestone of milestones; let i = index">
+
+          <td>{{ i + 1 }}</td>
+
+          <td>
+            <div class="milestone-title">
+              {{ milestone.milestoneTitle || '-' }}
+            </div>
+
+            <div class="milestone-description"
+                 *ngIf="milestone.milestoneDesc">
+              {{ milestone.milestoneDesc }}
+            </div>
+          </td>
+
+          <!-- OWNER NAME -->
+          <td>{{ getOwnerName(milestone.owner) }}</td>
+
+          <td>
+            <span class="priority-badge"
+                  [ngClass]="getPriorityClass(milestone.priority)">
+              {{ milestone.priority || '-' }}
+            </span>
+          </td>
+
+          <td>
+            {{ milestone.startDt
+              ? (milestone.startDt | date:'dd/MM/yyyy')
+              : '-' }}
+          </td>
+
+          <td>
+            {{ milestone.endDt
+              ? (milestone.endDt | date:'dd/MM/yyyy')
+              : '-' }}
+          </td>
+
+          <td>
+            <span class="status-badge"
+                  [ngClass]="getStatusClass(milestone.status)">
+              {{ milestone.status || 'Not Started' }}
+            </span>
+          </td>
+
+          <td>
+            <div class="milestone-actions">
+
+              <button
+                type="button"
+                class="edit-btn"
+                [disabled]="deletingMilestoneId === milestone.projMilestoneId"
+                (click)="editMilestone(milestone)">
+                Edit
+              </button>
+
+              <button
+                type="button"
+                class="delete-btn"
+                [disabled]="deletingMilestoneId === milestone.projMilestoneId"
+                (click)="deleteMilestone(milestone)">
+                {{ deletingMilestoneId === milestone.projMilestoneId
+                  ? 'Deleting...'
+                  : 'Delete' }}
+              </button>
+
+            </div>
+          </td>
+
+        </tr>
+      </tbody>
+
+    </table>
+
+    <!-- EMPTY STATE -->
+    <div class="empty-state" *ngIf="milestones.length === 0">
+
+      <div class="empty-icon">📋</div>
+
+      <h3>No Milestones Found</h3>
+
+      <p>No milestones have been added to this project yet.</p>
+
+      <button
+        type="button"
+        class="add-first-btn"
+        (click)="openAddForm()">
+        + Add Your First Milestone
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- =====================================
+     ADD / EDIT MILESTONE MODAL
+===================================== -->
+
+<div class="modal-overlay" *ngIf="showAddForm">
+
+  <div class="milestone-modal">
+
+    <!-- MODAL HEADER -->
+    <div class="modal-header">
+
+      <div>
+        <h3>
+          {{ isEditMode ? 'Edit Milestone' : 'Add Milestone' }}
+        </h3>
+
+        <p>
+          {{ isEditMode
+            ? 'Update the milestone details.'
+            : 'Enter the details for your new milestone.' }}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="modal-close-btn"
+        [disabled]="isSaving"
+        (click)="closeForm()">
+        &times;
+      </button>
+
+    </div>
+
+    <!-- FORM -->
+    <form [formGroup]="milestoneForm"
+          (ngSubmit)="saveMilestone()">
+
+      <div class="modal-body">
+
+        <!-- FORM ERROR -->
+        <div class="form-error-message" *ngIf="formErrorMessage">
+          {{ formErrorMessage }}
+        </div>
+
+        <!-- MILESTONE TITLE -->
+        <div class="form-field">
+
+          <label>Milestone Title <span>*</span></label>
+
+          <input
+            type="text"
+            formControlName="milestoneTitle"
+            placeholder="Enter milestone title">
+
+          <small
+            *ngIf="milestoneForm.get('milestoneTitle')?.touched &&
+                   milestoneForm.get('milestoneTitle')?.invalid">
+            Milestone title is required.
+          </small>
+
+        </div>
+
+        <!-- DESCRIPTION -->
+        <div class="form-field">
+
+          <label>Description</label>
+
+          <textarea
+            rows="3"
+            formControlName="milestoneDesc"
+            placeholder="Enter milestone description">
+          </textarea>
+
+        </div>
+
+        <!-- OWNER AND PRIORITY -->
+        <div class="form-row">
+
+          <!-- REGISTERED USER DROPDOWN -->
+          <div class="form-field">
+
+            <label>Owner</label>
+
+            <select formControlName="owner">
+              <option [ngValue]="null">Select Owner</option>
+
+              <option
+                *ngFor="let user of users"
+                [ngValue]="user.userId">
+
+                {{ user.firstName }} {{ user.lastName }}
+
+                <ng-container *ngIf="user.designation">
+                  ({{ user.designation }})
+                </ng-container>
+
+              </option>
+            </select>
+
+          </div>
+
+          <!-- PRIORITY -->
+          <div class="form-field">
+
+            <label>Priority <span>*</span></label>
+
+            <select formControlName="priority">
+              <option value="">Select Priority</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+
+            <small
+              *ngIf="milestoneForm.get('priority')?.touched &&
+                     milestoneForm.get('priority')?.invalid">
+              Please select priority.
+            </small>
+
+          </div>
+
+        </div>
+
+        <!-- STATUS -->
+        <div class="form-field">
+
+          <label>Status <span>*</span></label>
+
+          <select formControlName="status">
+            <option value="Not Started">Not Started</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+            <option value="On Hold">On Hold</option>
+          </select>
+
+        </div>
+
+        <!-- DATES -->
+        <div class="form-row">
+
+          <div class="form-field">
+
+            <label>Start Date <span>*</span></label>
+
+            <input
+              type="date"
+              formControlName="startDt">
+
+            <small
+              *ngIf="milestoneForm.get('startDt')?.touched &&
+                     milestoneForm.get('startDt')?.invalid">
+              Start date is required.
+            </small>
+
+          </div>
+
+          <div class="form-field">
+
+            <label>End Date <span>*</span></label>
+
+            <input
+              type="date"
+              formControlName="endDt">
+
+            <small
+              *ngIf="milestoneForm.get('endDt')?.touched &&
+                     milestoneForm.get('endDt')?.invalid">
+              End date is required.
+            </small>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- MODAL FOOTER -->
+      <div class="modal-footer">
+
+        <button
+          type="button"
+          class="cancel-btn"
+          [disabled]="isSaving"
+          (click)="closeForm()">
+          CANCEL
+        </button>
+
+        <button
+          type="submit"
+          class="save-btn"
+          [disabled]="isSaving">
+
+          {{ isSaving
+            ? (isEditMode ? 'UPDATING...' : 'SAVING...')
+            : (isEditMode ? 'UPDATE MILESTONE' : 'SAVE MILESTONE') }}
+
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>

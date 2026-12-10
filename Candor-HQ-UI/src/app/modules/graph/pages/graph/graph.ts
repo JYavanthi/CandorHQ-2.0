@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 
 import { HttpServiceService } from '../../../../../shared/services/http-service';
+import { Router } from '@angular/router';
 
 interface Project {
   projectMgmtId: number;
@@ -33,7 +34,8 @@ export class Graph implements OnInit {
   errorMessage = '';
 
   constructor(
-    private httpService: HttpServiceService
+    private httpService: HttpServiceService,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -98,6 +100,24 @@ export class Graph implements OnInit {
       default:
         return 'pending';
     }
+  }
+
+  openNewProject(): void {
+    this.router.navigate(['/dashboard/graph/new-project']);
+  }
+
+  // Navigate to selected project details
+  openProjectDetails(project: Project): void {
+
+    if (!project.projectMgmtId) {
+      return;
+    }
+
+    this.router.navigate([
+      '/dashboard/graph/project-details',
+      project.projectMgmtId
+    ]);
+
   }
 
 }
