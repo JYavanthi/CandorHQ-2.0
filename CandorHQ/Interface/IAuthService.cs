@@ -1,4 +1,6 @@
-﻿using CandorHQ.Models;
+﻿
+using CandorHQ.Models;
+using CandorHQ.Modules;
 
 namespace CandorHQ.Interface
 {
@@ -11,5 +13,8 @@ namespace CandorHQ.Interface
             int? UserId,
             string? EmailAddress
         )> LoginAsync(LoginRequest request);
+
+        Task<List<UserRegistration>> GetAllActiveUsersAsync();
+        Task<bool> ResetPasswordAsync(int userId, string newPassword);
     }
 }

@@ -1,0 +1,504 @@
+
+<div class="execute-page">
+
+    <!-- Header -->
+    <div class="page-header">
+        <div class="header-content">
+            <h2>Execute Change Request</h2>
+            <p>Manage implementation tasks and execution progress.</p>
+        </div>
+
+        <button type="button" class="back-button" (click)="goBack()">
+            <span class="back-icon">←</span>
+            Back
+        </button>
+    </div>
+
+    <!-- Messages -->
+    <div class="alert alert-error" *ngIf="errorMessage">
+        {{ errorMessage }}
+    </div>
+
+    <div class="alert alert-success" *ngIf="successMessage">
+        {{ successMessage }}
+    </div>
+
+    <!-- Workflow Status -->
+    <div class="workflow-card">
+        <div class="workflow-step completed">
+            <span class="step-number">1</span>
+            <span>Pending Approval</span>
+        </div>
+
+        <div class="workflow-line completed-line"></div>
+
+        <div class="workflow-step active">
+            <span class="step-number">2</span>
+            <span>Implemented</span>
+        </div>
+
+        <div class="workflow-line"></div>
+
+        <div class="workflow-step">
+            <span class="step-number">3</span>
+            <span>Completed</span>
+        </div>
+    </div>
+
+    <!-- RFC Navigation -->
+    <div class="section-tabs">
+        <button type="button" class="tab-button">RFC</button>
+        <button type="button" class="tab-button">APPROVAL</button>
+        <button type="button" class="tab-button active">EXECUTE</button>
+        <button type="button" class="tab-button">HISTORY</button>
+    </div>
+
+    <!-- Implementation Plan -->
+    <div class="content-card">
+
+        <div class="card-header">
+            <div>
+                <h3>Implementation Plan</h3>
+                <p>Select a task to update its execution details.</p>
+            </div>
+
+            <span class="task-count">
+                {{ implementationTasks.length }} Tasks
+            </span>
+        </div>
+
+        <div class="loading-state" *ngIf="isLoading">
+            Loading implementation tasks...
+        </div>
+
+        <div class="table-wrapper" *ngIf="!isLoading">
+            <table class="data-table">
+
+                <thead>
+                    <tr>
+                        <th>Actions</th>
+                        <th>Task No.</th>
+                        <th>Task Name</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Status</th>
+                        <th>Assigned To</th>
+                        <th>Forwarded To</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr *ngFor="let task of implementationTasks"
+                        [class.selected-row]="selectedTask?.itcrexecId === task.itcrexecId">
+
+                        <td>
+                            <button type="button"
+                                class="action-button"
+                                (click)="selectTask(task)">
+                                Update
+                            </button>
+                        </td>
+
+                        <td>{{ task.itcrexecId }}</td>
+
+                        <td>{{ task.executionStepName || '-' }}</td>
+
+                        <td>{{ task.startDt ? (task.startDt | date:'dd-MM-yyyy') : '-' }}</td>
+
+                        <td>{{ task.endDt ? (task.endDt | date:'dd-MM-yyyy') : '-' }}</td>
+
+                        <td>
+                            <span class="status-badge"
+                                [ngClass]="(task.status || 'Pending').toLowerCase().replace(' ', '-')">
+                                {{ task.status || 'Pending' }}
+                            </span>
+                        </td>
+
+                        <!-- Assigned Registered User -->
+                        <td>
+                            {{ getUserName(task.assignedTo) }}
+                        </td>
+
+                        <!-- Forwarded Registered User -->
+                        <td>
+                            {{ getUserName(task.forwardedTo) }}
+                        </td>
+
+                    </tr>
+
+                    <tr *ngIf="implementationTasks.length === 0">
+                        <td colspan="8" class="empty-state">
+                            No implementation tasks available.
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Task Update Form -->
+    <div class="content-card">
+
+        <div class="card-header">
+            <div>
+                <h3>Implementation Plan / Update Task</h3>
+                <p>Update the selected execution task details.</p>
+            </div>
+
+            <span class="edit-indicator">
+                {{ selectedTask ? 'Updating Selected Task' : 'New Task Details' }}
+            </span>
+        </div>
+
+        <div class="form-grid">
+
+            <!-- System Landscape -->
+            <div class="form-group">
+                <label>
+                    System Landscape <span class="required">*</span>
+                </label>
+
+                <select [(ngModel)]="taskForm.sysLandscape"
+                    name="sysLandscape"
+                    required>
+
+                    <option value="">Select System Landscape</option>
+
+                    <option *ngFor="let landscape of systemLandscapes"
+                        [ngValue]="landscape.sysLandscapeId">
+                        {{ landscape.sysLandscapeName }}
+                    </option>
+
+                </select>
+            </div>
+
+            <!-- Planned Dates -->
+            <div class="form-group">
+                <label>Planned Start Date</label>
+                <input type="date" [(ngModel)]="taskForm.plannedStartDate">
+            </div>
+
+            <div class="form-group">
+                <label>Planned End Date</label>
+                <input type="date" [(ngModel)]="taskForm.plannedEndDate">
+            </div>
+
+            <!-- Status -->
+            <div class="form-group">
+                <label>Status</label>
+
+                <select [(ngModel)]="taskForm.status">
+                    <option *ngFor="let status of taskStatuses" [value]="status">
+                        {{ status }}
+                    </option>
+                </select>
+            </div>
+
+            <!-- Assigned To -->
+            <div class="form-group">
+                <label>Assigned To <span class="required">*</span></label>
+
+                <select [(ngModel)]="taskForm.assignedTo"
+                    name="assignedTo">
+
+                    <option value="">Select User</option>
+
+                    <option *ngFor="let user of users"
+                        [ngValue]="user.userId">
+
+                        {{ user.fullName }}
+
+                        <ng-container *ngIf="user.designation">
+                            ({{ user.designation }})
+                        </ng-container>
+
+                    </option>
+
+                </select>
+            </div>
+
+            <!-- Forward Status -->
+            <div class="form-group">
+                <label>Forward Status</label>
+
+                <select [(ngModel)]="taskForm.forwardStatus"
+                    (ngModelChange)="onForwardStatusChange()">
+
+                    <option *ngFor="let status of forwardStatuses" [value]="status">
+                        {{ status }}
+                    </option>
+
+                </select>
+            </div>
+
+            <!-- Forwarded To -->
+            <div class="form-group">
+                <label>Forwarded To (Registered User)</label>
+
+                <select [(ngModel)]="taskForm.forwardedTo"
+                    name="forwardedTo"
+                    [disabled]="taskForm.forwardStatus === 'Not Forwarded'">
+
+                    <option value="">Select User</option>
+
+                    <option *ngFor="let user of users"
+                        [ngValue]="user.userId">
+
+                        {{ user.fullName }}
+
+                        <ng-container *ngIf="user.designation">
+                            ({{ user.designation }})
+                        </ng-container>
+
+                    </option>
+
+                </select>
+            </div>
+
+            <!-- Forwarded Date -->
+            <div class="form-group">
+                <label>Forwarded Date</label>
+
+                <input type="date"
+                    [(ngModel)]="taskForm.forwardedDate"
+                    [disabled]="taskForm.forwardStatus === 'Not Forwarded'">
+            </div>
+
+            <!-- Forwarding Reason -->
+            <div class="form-group">
+                <label>Reason for Forwarding</label>
+
+                <select [(ngModel)]="taskForm.forwardingReason"
+                    [disabled]="taskForm.forwardStatus === 'Not Forwarded'">
+
+                    <option value="">Select Category</option>
+                    <option value="Workload">Workload</option>
+                    <option value="Technical Support">Technical Support</option>
+                    <option value="Other">Other</option>
+
+                </select>
+            </div>
+
+            <!-- Picked Status -->
+            <div class="form-group">
+                <label>Picked Status</label>
+
+                <select [(ngModel)]="taskForm.pickedStatus"
+                    (ngModelChange)="onPickedStatusChange()">
+
+                    <option *ngFor="let status of pickedStatuses" [value]="status">
+                        {{ status }}
+                    </option>
+
+                </select>
+            </div>
+
+            <!-- Picked Date -->
+            <div class="form-group">
+                <label>Picked Date</label>
+
+                <input type="date"
+                    [(ngModel)]="taskForm.pickedDate"
+                    [disabled]="taskForm.pickedStatus === 'Not Picked'">
+            </div>
+
+            <!-- Actual Dates -->
+            <div class="form-group">
+                <label>Actual Start Date</label>
+                <input type="date" [(ngModel)]="taskForm.actualStartDate">
+            </div>
+
+            <div class="form-group">
+                <label>Actual End Date</label>
+                <input type="date" [(ngModel)]="taskForm.actualEndDate">
+            </div>
+
+        </div>
+
+        <!-- Notification -->
+        <div class="notification-row">
+            <label class="checkbox-label">
+                <input type="checkbox" [(ngModel)]="taskForm.notifyRequestor">
+                <span>Send notification to Change Requestor</span>
+            </label>
+        </div>
+
+        <div class="form-divider"></div>
+
+        <!-- Execution Step Details -->
+        <div class="execution-details">
+
+            <div class="form-group full-width">
+                <label>
+                    Execution Step Name <span class="required">*</span>
+                </label>
+
+                <input type="text"
+                    [(ngModel)]="taskForm.executionStepName"
+                    placeholder="Enter execution step name">
+            </div>
+
+            <div class="form-group full-width">
+                <label>Execution Step Description</label>
+
+                <textarea rows="4"
+                    [(ngModel)]="taskForm.executionStepDescription"
+                    placeholder="Enter execution step description">
+                </textarea>
+            </div>
+
+            <div class="form-group full-width">
+                <label>Remarks</label>
+
+                <textarea rows="3"
+                    [(ngModel)]="taskForm.remarks"
+                    placeholder="Write your remarks">
+                </textarea>
+            </div>
+
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+
+            <button type="button"
+                class="btn-secondary"
+                (click)="clearForm()"
+                [disabled]="isSaving">
+                Clear
+            </button>
+
+            <button type="button"
+                class="btn-primary"
+                (click)="saveTask()"
+                [disabled]="isSaving">
+
+                {{ isSaving
+                    ? 'Saving...'
+                    : (selectedTask ? 'Update Task' : 'Save Task') }}
+
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- Execution Plan History -->
+    <div class="content-card">
+
+        <div class="card-header">
+            <div>
+                <h3>Execution Plan History</h3>
+                <p>Previous task execution updates and activities.</p>
+            </div>
+
+            <span class="task-count">
+                {{ executionPlanHistory.length }} Records
+            </span>
+        </div>
+
+        <div class="table-wrapper">
+
+            <table class="data-table">
+
+                <thead>
+                    <tr>
+                        <th>History Date</th>
+                        <th>RFC No.</th>
+                        <th>Task No.</th>
+                        <th>Task Name</th>
+                        <th>Task Description</th>
+                        <th>Previous Status</th>
+                        <th>Current Status</th>
+                        <th>Assigned To</th>
+                        <th>Forwarded To</th>
+                        <th>Actual Start Date</th>
+                        <th>Actual End Date</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr *ngFor="let history of executionPlanHistory">
+
+                        <!-- History Date -->
+                        <td>
+                            {{ history.crhistoryDt
+                                ? (history.crhistoryDt | date:'dd-MM-yyyy HH:mm')
+                                : '-' }}
+                        </td>
+
+                        <!-- RFC Number -->
+                        <td>{{ history.itcrid ?? '-' }}</td>
+
+                        <!-- Task Number -->
+                        <td>{{ history.itcrexecId ?? '-' }}</td>
+
+                        <!-- Task Name -->
+                        <td>{{ history.executionStepName || '-' }}</td>
+
+                        <!-- Task Description -->
+                        <td>{{ history.executionStepDesc || '-' }}</td>
+
+                        <!-- Previous Status -->
+                        <td>
+                            <span class="status-badge">
+                                {{ history.status || '-' }}
+                            </span>
+                        </td>
+
+                        <!-- Current Status -->
+                        <td>
+                            <span class="status-badge">
+                                {{ getCurrentTaskStatus(history.itcrexecId) }}
+                            </span>
+                        </td>
+
+                        <!-- Assigned Registered User -->
+                        <td>
+                            {{ getUserName(history.assignedTo) }}
+                        </td>
+
+                        <!-- Forwarded Registered User -->
+                        <td>
+                            {{ getUserName(history.forwardedTo) }}
+                        </td>
+
+                        <!-- Actual Start Date -->
+                        <td>
+                            {{ history.actualStartDt
+                                ? (history.actualStartDt | date:'dd-MM-yyyy')
+                                : '-' }}
+                        </td>
+
+                        <!-- Actual End Date -->
+                        <td>
+                            {{ history.actualEndDt
+                                ? (history.actualEndDt | date:'dd-MM-yyyy')
+                                : '-' }}
+                        </td>
+
+                        <!-- Remarks -->
+                        <td>{{ history.remarks || '-' }}</td>
+
+                    </tr>
+
+                    <!-- Empty State -->
+                    <tr *ngIf="executionPlanHistory.length === 0">
+                        <td colspan="12" class="empty-state">
+                            No execution history available.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>

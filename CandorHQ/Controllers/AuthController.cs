@@ -1,10 +1,11 @@
 ﻿
 using CandorHQ.Interface;
-using CandorHQ.Models;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
-
+using LoginRequest = CandorHQ.Models.LoginRequest;
+using ResetPasswordRequest = CandorHQ.Models.ResetPasswordRequest;
 namespace CandorHQ.Controllers
 {
     [Route("api/[controller]")]
@@ -22,9 +23,14 @@ namespace CandorHQ.Controllers
             _authRepository = authRepository;
         }
 
+        // ==========================================
+        // LOGIN
+        // ==========================================
+
         [AllowAnonymous]
         [HttpPost("Login")]
-        public async Task<IActionResult> Login([FromBody] LoginRequest request)
+        public async Task<IActionResult> Login(
+            [FromBody] LoginRequest request)
         {
             var result = await _authService.LoginAsync(request);
 
@@ -47,11 +53,16 @@ namespace CandorHQ.Controllers
             });
         }
 
-        [Authorize]
+        // ==========================================
+        // GET LOGGED-IN USER
+        // ==========================================
+
+        [AllowAnonymous]
         [HttpGet("GetLoggedInUser")]
         public async Task<IActionResult> GetLoggedInUser()
         {
-            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var userIdClaim =
+                User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
             if (!int.TryParse(userIdClaim, out int userId))
             {
@@ -82,15 +93,110 @@ namespace CandorHQ.Controllers
                     firstName = user.FirstName,
                     middleName = user.MiddleName,
                     lastName = user.LastName,
+
                     fullName = string.Join(" ",
-                        new[] { user.FirstName, user.MiddleName, user.LastName }
-                            .Where(x => !string.IsNullOrWhiteSpace(x))),
+                        new[] {
+                            user.FirstName,
+                            user.MiddleName,
+                            user.LastName
+                        }.Where(x => !string.IsNullOrWhiteSpace(x))),
+
                     emailAddress = user.EmailAddress,
                     phoneNumber = user.PhoneNumber,
                     empId = user.EmpId,
                     designation = user.Designation
                 }
             });
+        }
+
+        // ==========================================
+        // GET ALL ACTIVE REGISTERED USERS
+        // ==========================================
+
+        [AllowAnonymous]
+        [HttpGet("GetAllActiveUsers")]
+        public async Task<IActionResult> GetAllActiveUsers()
+        {
+            var users = await _authService.GetAllActiveUsersAsync();
+
+            var result = users.Select(user => new
+            {
+                userId = user.UserId,
+                firstName = user.FirstName,
+                middleName = user.MiddleName,
+                lastName = user.LastName,
+
+                fullName = string.Join(" ",
+                    new[] {
+                        user.FirstName,
+                        user.MiddleName,
+                        user.LastName
+                    }.Where(x => !string.IsNullOrWhiteSpace(x))),
+
+                emailAddress = user.EmailAddress,
+                designation = user.Designation
+            }).ToList();
+
+            return Ok(new
+            {
+                success = true,
+                message = "Active users retrieved successfully.",
+                data = result
+            });
+        }
+
+        // ==========================================
+        // RESET USER PASSWORD
+        // ADMIN ONLY
+        // ==========================================
+
+        // POST: api/Auth/ResetPassword
+
+        [Authorize(Roles = "Admin")]
+        [HttpPost("ResetPassword")]
+        public async Task<IActionResult> ResetPassword(
+            [FromBody] ResetPasswordRequest request)
+        {
+            if (request == null ||
+                request.UserId <= 0 ||
+                string.IsNullOrWhiteSpace(request.NewPassword))
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Valid UserId and new password are required."
+                });
+            }
+
+            try
+            {
+                var result = await _authService.ResetPasswordAsync(
+                    request.UserId,
+                    request.NewPassword);
+
+                if (!result)
+                {
+                    return NotFound(new
+                    {
+                        success = false,
+                        message = "Active user not found."
+                    });
+                }
+
+                return Ok(new
+                {
+                    success = true,
+                    message = "Password updated successfully."
+                });
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
         }
     }
 }

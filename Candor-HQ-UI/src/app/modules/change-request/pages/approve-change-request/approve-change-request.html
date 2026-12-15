@@ -1,0 +1,628 @@
+
+<div class="approve-change-request-page">
+
+  <!-- PAGE HEADER -->
+  <div class="approve-page-header">
+
+    <button
+      type="button"
+      class="back-button"
+      (click)="goBack()">
+      <span>←</span> Back
+    </button>
+
+    <div class="header-title">
+      <img
+        src="assets/changeRequest.png"
+        alt="Change Request"
+        class="header-icon"
+      />
+
+      <div>
+        <h1>Approve Change Request</h1>
+        <p>Review and manage change request approvals</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading-container" *ngIf="isLoading">
+    Loading approval records...
+  </div>
+
+  <!-- ERROR -->
+  <div class="error-container" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <!-- CHANGE REQUEST DETAILS -->
+  <section class="approval-card" *ngIf="changeRequest">
+
+    <div class="section-header">
+      <h2>Change Request Details</h2>
+    </div>
+
+    <div class="approval-form-grid">
+
+      <div class="form-group">
+        <label>Request ID</label>
+        <input type="text" [value]="changeRequest.itcrid" readonly />
+      </div>
+
+      <div class="form-group">
+        <label>RFC Number</label>
+        <input type="text" [value]="changeRequest.crcode || '-'" readonly />
+      </div>
+
+      <div class="form-group">
+        <label>Status</label>
+        <input type="text" [value]="changeRequest.status || '-'" readonly />
+      </div>
+
+      <div class="form-group">
+        <label>Priority</label>
+        <input type="text" [value]="changeRequest.priorityType || '-'" readonly />
+      </div>
+
+      <div class="form-group full-width">
+        <label>Change Description</label>
+        <textarea
+          rows="3"
+          [value]="changeRequest.changeDesc || ''"
+          readonly>
+        </textarea>
+      </div>
+
+
+      <!-- APPROVAL ACTIONS -->
+<div class="approval-action-buttons">
+
+  <button
+    type="button"
+    class="approve-button"
+    [disabled]="isSavingApproval"
+    (click)="saveApproval('Approved')">
+    {{ isSavingApproval ? 'Saving...' : 'Approve' }}
+  </button>
+
+  <button
+    type="button"
+    class="reject-button"
+    [disabled]="isSavingApproval"
+    (click)="saveApproval('Rejected')">
+    {{ isSavingApproval ? 'Saving...' : 'Reject' }}
+  </button>
+
+</div>
+
+    </div>
+
+  </section>
+
+  <!-- APPROVAL WORKFLOW STATUS -->
+  <section class="workflow-section">
+
+    <div class="workflow-step">
+      <span class="step-number">1</span>
+      <span>Pending Approval</span>
+    </div>
+
+    <div class="workflow-line"></div>
+
+    <div class="workflow-step">
+      <span class="step-number">2</span>
+      <span>Implemented</span>
+    </div>
+
+    <div class="workflow-line"></div>
+
+    <div class="workflow-step">
+      <span class="step-number">3</span>
+      <span>Completed</span>
+    </div>
+
+  </section>
+
+  <!-- REQUEST STATUS -->
+  <section class="request-status-navigation">
+
+    <button type="button" class="status-tab active">
+      Pending Approval
+    </button>
+
+    <button type="button" class="status-tab">
+      Drafts
+    </button>
+
+    <button type="button" class="status-tab">
+      Approved
+    </button>
+
+    <button type="button" class="status-tab">
+      Implemented
+    </button>
+
+    <button type="button" class="status-tab">
+      Released
+    </button>
+
+  </section>
+
+  <!-- APPROVAL TABS -->
+  <section class="approval-tabs">
+
+    <button type="button" class="approval-tab">
+      RFC
+    </button>
+
+    <button type="button" class="approval-tab active">
+      APPROVAL
+    </button>
+
+    <button type="button" class="approval-tab">
+      EXECUTE
+    </button>
+
+    <button type="button" class="approval-tab">
+      HISTORY
+    </button>
+
+  </section>
+
+  <!-- APPROVAL RECORDS -->
+  <section class="history-card">
+
+    <div class="section-header">
+      <h2>Approval Records</h2>
+    </div>
+
+    <div class="table-responsive">
+
+      <table class="approval-table">
+
+        <thead>
+          <tr>
+            <th>Approval ID</th>
+            <th>Approval Level</th>
+            <th>Stage</th>
+            <th>Approver ID</th>
+            <th>Status</th>
+            <th>Approved Date</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let approval of approvalRecords">
+
+            <td>{{ approval.itcrapproverId }}</td>
+
+            <td>{{ approval.approverLevel ?? '-' }}</td>
+
+            <td>{{ approval.stage || '-' }}</td>
+
+            <td>{{ approval.approverId ?? '-' }}</td>
+
+            <td>
+              <span class="task-status">
+                {{ approval.status || '-' }}
+              </span>
+            </td>
+
+            <td>
+              {{ approval.approvedDt | date:'dd MMM yyyy, hh:mm a' }}
+            </td>
+
+            <td>
+              <button
+                type="button"
+                class="view-action"
+                (click)="selectApproval(approval)">
+                View
+              </button>
+            </td>
+
+          </tr>
+
+          <tr *ngIf="!isLoading && approvalRecords.length === 0">
+            <td colspan="7" class="empty-table">
+              No approval records available for this Change Request.
+            </td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </section>
+
+  <!-- APPROVAL DETAILS -->
+  <section class="approval-card">
+
+    <div class="section-header">
+      <h2>
+        RFC Initiate Approval
+        {{ selectedApproval?.approverLevel || 1 }}
+      </h2>
+    </div>
+
+    <div *ngIf="selectedApproval" class="selected-approval-info">
+
+      <p>
+        <strong>Approval ID:</strong>
+        {{ selectedApproval.itcrapproverId }}
+      </p>
+
+      <p>
+        <strong>Approval Level:</strong>
+        {{ selectedApproval.approverLevel ?? '-' }}
+      </p>
+
+      <p>
+        <strong>Current Status:</strong>
+        {{ selectedApproval.status || '-' }}
+      </p>
+
+    </div>
+
+    <div
+      class="empty-table"
+      *ngIf="!selectedApproval && !isLoading">
+      Select an approval record above to view its details.
+    </div>
+
+    <div class="approval-form-grid" *ngIf="selectedApproval">
+
+      <!-- APPROVER ID -->
+      <div class="form-group full-width">
+        <label>Approver ID</label>
+
+        <input
+          type="text"
+          [value]="selectedApproval.approverId ?? '-'"
+          readonly
+        />
+      </div>
+
+      <!-- DATE -->
+      <div class="form-group">
+        <label>Approval Date</label>
+
+        <input
+          type="date"
+          name="approvalDate"
+          [(ngModel)]="approvalForm.approvalDate"
+        />
+      </div>
+
+      <!-- TIME -->
+      <div class="form-group">
+        <label>Approval Time</label>
+
+        <input
+          type="time"
+          name="approvalTime"
+          [(ngModel)]="approvalForm.approvalTime"
+        />
+      </div>
+
+      <!-- REMARKS -->
+      <div class="form-group full-width">
+        <label>Remarks</label>
+
+        <textarea
+          name="remarks"
+          rows="4"
+          [(ngModel)]="approvalForm.remarks"
+          placeholder="Enter your remarks...">
+        </textarea>
+      </div>
+
+      <!-- EXISTING COMMENTS -->
+      <div class="form-group full-width">
+        <label>Existing Comments</label>
+
+        <textarea
+          rows="3"
+          [value]="selectedApproval.comments || ''"
+          readonly>
+        </textarea>
+      </div>
+
+      <!-- ATTACHMENT -->
+      <div class="form-group full-width">
+
+        <label>Attachment</label>
+
+        <div class="attachment-upload">
+
+          <input
+            type="file"
+            id="approvalAttachment"
+            (change)="onFileSelected($event)"
+          />
+
+          <label for="approvalAttachment" class="upload-button">
+            Choose File
+          </label>
+
+          <span class="file-name">
+            {{
+              approvalForm.attachment?.name ||
+              selectedApproval.attachment ||
+              'No file selected'
+            }}
+          </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- APPROVER HISTORY -->
+  <section class="history-card">
+
+    <div class="section-header">
+      <h2>Approver History</h2>
+    </div>
+
+    <div class="table-responsive">
+
+      <table class="approval-table">
+
+        <thead>
+          <tr>
+            <th>History Date</th>
+            <th>Approval ID</th>
+            <th>Approval Level</th>
+            <th>Stage</th>
+            <th>Approver ID</th>
+            <th>Status</th>
+            <th>Approved Date</th>
+            <th>Remarks</th>
+            <th>Comments</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let item of approverHistory">
+
+            <td>
+              {{ item.crhistoryDt | date:'dd MMM yyyy, hh:mm a' }}
+            </td>
+
+            <td>{{ item.itcrapproverId ?? '-' }}</td>
+
+            <td>{{ item.approverLevel ?? '-' }}</td>
+
+            <td>{{ item.stage || '-' }}</td>
+
+            <td>{{ item.approverId ?? '-' }}</td>
+
+            <td>{{ item.status || '-' }}</td>
+
+            <td>
+              {{ item.approvedDt | date:'dd MMM yyyy, hh:mm a' }}
+            </td>
+
+            <td>{{ item.remarks || '-' }}</td>
+
+            <td>{{ item.comments || '-' }}</td>
+
+          </tr>
+
+          <tr *ngIf="approverHistory.length === 0">
+            <td colspan="9" class="empty-table">
+              No approval history available.
+            </td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </section>
+
+  <!-- PREDEFINED TASK -->
+  <section class="template-card">
+
+    <div class="template-row">
+
+      <label class="checkbox-label">
+        <input type="checkbox" />
+        Pre-Defined Task
+      </label>
+
+      <div class="template-select">
+
+        <select
+          [ngModel]="selectedTemplate"
+          (ngModelChange)="onTemplateChange($event)"
+          name="selectedTemplate"
+          disabled>
+
+          <option [ngValue]="null">
+            No templates loaded
+          </option>
+
+        </select>
+
+      </div>
+
+      <button
+        type="button"
+        class="template-button"
+        disabled>
+        Select Template
+      </button>
+
+    </div>
+
+    <!-- SYSTEM LANDSCAPE -->
+    <div class="form-group system-landscape">
+      <label>System Landscape</label>
+
+      <input
+        type="text"
+        name="systemLandscape"
+        [(ngModel)]="systemLandscape"
+        placeholder="System Landscape"
+      />
+    </div>
+
+  </section>
+
+  <!-- IMPLEMENTATION PLAN -->
+
+<section class="implementation-card">
+
+  <div class="section-header centered-header">
+    <h2>Implementation Plan</h2>
+  </div>
+
+  <div class="table-responsive">
+
+    <table class="approval-table implementation-table">
+
+      <thead>
+        <tr>
+          <th>Actions</th>
+          <th>Task No.</th>
+          <th>Tasks</th>
+          <th>Start Date</th>
+          <th>End Date</th>
+          <th>Status</th>
+          <th>Assigned To</th>
+          <th>Forwarded To</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr *ngFor="let task of implementationPlan">
+
+          <td>
+            <button
+              type="button"
+              class="view-action"
+              title="View task">
+              View
+            </button>
+          </td>
+
+          <td>{{ task.itcrexecId }}</td>
+
+          <td>{{ task.executionStepName || '-' }}</td>
+
+          <td>
+            {{ task.startDt ? (task.startDt | date:'dd/MM/yyyy') : '-' }}
+          </td>
+
+          <td>
+            {{ task.endDt ? (task.endDt | date:'dd/MM/yyyy') : '-' }}
+          </td>
+
+          <td>
+            <span class="task-status">
+              {{ task.status || '-' }}
+            </span>
+          </td>
+
+          <td>{{ task.assignedTo ?? '-' }}</td>
+
+          <td>{{ task.forwardedTo ?? '-' }}</td>
+
+        </tr>
+
+        <tr *ngIf="implementationPlan.length === 0">
+          <td colspan="8" class="empty-table">
+            No implementation tasks available.
+          </td>
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+  <div class="template-action-row">
+
+    <select disabled>
+      <option>Select Template</option>
+    </select>
+
+    <button
+      type="button"
+      class="template-button"
+      disabled>
+      Select Template
+    </button>
+
+  </div>
+
+</section>
+
+
+  <!-- EXECUTION PLAN HISTORY -->
+  <section class="history-card">
+
+    <div class="section-header">
+      <h2>Execution Plan History</h2>
+    </div>
+
+    <div class="table-responsive">
+
+      <table class="approval-table">
+
+        <thead>
+          <tr>
+            <th>CR History Date</th>
+            <th>RFC No.</th>
+            <th>Task No.</th>
+            <th>Task Description</th>
+            <th>Remarks</th>
+            <th>Assigned To</th>
+            <th>Forwarded To</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let item of executionPlanHistory">
+
+            <td>{{ item.crhistoryDt | date:'dd/MM/yyyy' }}</td>
+            <td>{{ item.rfcNo || '-' }}</td>
+            <td>{{ item.itcrexecId ?? '-' }}</td>
+            <td>{{ item.executionStepDesc || '-' }}</td>
+            <td>{{ item.remarks || '-' }}</td>
+            <td>{{ item.assignedTo ?? '-' }}</td>
+            <td>{{ item.forwardedTo ?? '-' }}</td>
+
+          </tr>
+
+          <tr *ngIf="executionPlanHistory.length === 0">
+            <td colspan="7" class="empty-table">
+              No execution plan history available.
+            </td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </section>
+
+</div>

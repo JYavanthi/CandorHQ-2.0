@@ -1,29 +1,38 @@
-// import { NgModule } from '@angular/core';
-// import { RouterModule, Routes } from '@angular/router';
-
-// const routes: Routes = [];
-
-// @NgModule({
-//   imports: [RouterModule.forChild(routes)],
-//   exports: [RouterModule]
-// })
-// export class ChangeRequestRoutingModule { }
-
 
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
 import { ChangeRequest } from './pages/change-request/change-request';
+import { NewChangeRequest } from './pages/new-change-request/new-change-request';
+import { ApproveChangeRequest } from './pages/approve-change-request/approve-change-request';
+import { ExecuteChangeRequest } from './pages/execute-change-request/execute-change-request';
+import { ChangeRequestReports } from './pages/change-request-reports/change-request-reports';
 
 const routes: Routes = [
   {
     path: '',
-    component: ChangeRequest,
+    component: ChangeRequest
   },
+  {
+    path: 'new',
+    component: NewChangeRequest
+  },
+  {
+    path: 'approve',
+    component: ApproveChangeRequest
+  },
+  {
+    path: 'execute',
+    component: ExecuteChangeRequest
+  },
+  {
+    path: 'reports',
+    component: ChangeRequestReports
+  }
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule],
+  exports: [RouterModule]
 })
 export class ChangeRequestRoutingModule {}

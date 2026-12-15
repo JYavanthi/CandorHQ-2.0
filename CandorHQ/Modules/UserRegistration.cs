@@ -7,6 +7,7 @@ public partial class UserRegistration
 {
     public int UserId { get; set; }
 
+
     public string FirstName { get; set; } = null!;
 
     public string? MiddleName { get; set; }
@@ -34,7 +35,7 @@ public partial class UserRegistration
     public bool? IsActive { get; set; }
 
     public bool? IsDeleted { get; set; }
-
+    public bool IsAdmin { get; set; }
     public DateTime? CreatedDt { get; set; }
 
     public DateTime? ModifiedDt { get; set; }

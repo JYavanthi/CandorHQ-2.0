@@ -17,30 +17,35 @@
   <div class="request-navigation">
 
     <button
+      type="button"
       class="nav-button"
-      [class.active]="activeTab === 'new'"
-      (click)="setActiveTab('new')">
+      routerLink="new"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }">
       New Change Request
     </button>
 
     <button
+      type="button"
       class="nav-button"
-      [class.active]="activeTab === 'approve'"
-      (click)="setActiveTab('approve')">
+      routerLink="approve"
+      routerLinkActive="active">
       Approve
     </button>
 
     <button
+      type="button"
       class="nav-button"
-      [class.active]="activeTab === 'execute'"
-      (click)="setActiveTab('execute')">
+      routerLink="execute"
+      routerLinkActive="active">
       Execute
     </button>
 
     <button
+      type="button"
       class="nav-button reports-button"
-      [class.active]="activeTab === 'reports'"
-      (click)="setActiveTab('reports')">
+      routerLink="reports"
+      routerLinkActive="active">
       Reports
     </button>
 
@@ -49,7 +54,6 @@
   <!-- FILTER PANEL -->
   <div class="filter-panel">
 
-    <!-- FILTER ROW -->
     <div class="filter-row">
 
       <button
@@ -60,64 +64,84 @@
         ‹
       </button>
 
+      <!-- PLANT FILTER -->
       <div class="filter-group">
-
         <label for="plant">Plant:</label>
 
-        <select id="plant" [(ngModel)]="filters.plant">
-          <option value="">select</option>
-          <option *ngFor="let item of plants" [value]="item">
-            {{ item }}
-          </option>
-        </select>
+        <select
+          id="plant"
+          [(ngModel)]="filters.plant"
+          (ngModelChange)="applyFilters()">
 
+          <option value="">All Plants</option>
+
+          <option
+            *ngFor="let item of plants"
+            [value]="item.plantId">
+            {{ item.name }}
+          </option>
+
+        </select>
       </div>
 
+      <!-- CATEGORY FILTER -->
       <div class="filter-group">
+        <label for="category">Category:</label>
 
-        <label for="category">Category</label>
+        <select
+          id="category"
+          [(ngModel)]="filters.category"
+          (ngModelChange)="applyFilters()">
 
-        <select id="category" [(ngModel)]="filters.category">
-          <option value="">select</option>
-          <option *ngFor="let item of categories" [value]="item">
-            {{ item }}
+          <option value="">All Categories</option>
+
+          <option
+            *ngFor="let item of categories"
+            [value]="item.itcategoryId">
+            {{ item.categoryName }}
           </option>
-        </select>
 
+        </select>
       </div>
 
+      <!-- CLASSIFICATION FILTER -->
       <div class="filter-group">
-
-        <label for="classification">Classification</label>
+        <label for="classification">Classification:</label>
 
         <select
           id="classification"
-          [(ngModel)]="filters.classification">
+          [(ngModel)]="filters.classification"
+          (ngModelChange)="applyFilters()">
 
-          <option value="">select</option>
+          <option value="">All Classifications</option>
 
-          <option *ngFor="let item of classifications" [value]="item">
-            {{ item }}
+          <option
+            *ngFor="let item of classifications"
+            [value]="item.itclassificationId">
+            {{ item.classificationName }}
           </option>
 
         </select>
-
       </div>
 
+      <!-- PRIORITY FILTER -->
       <div class="filter-group">
+        <label for="priority">Priority:</label>
 
-        <label for="priority">Priority</label>
+        <select
+          id="priority"
+          [(ngModel)]="filters.priority"
+          (ngModelChange)="applyFilters()">
 
-        <select id="priority" [(ngModel)]="filters.priority">
+          <option value="">All Priorities</option>
 
-          <option value="">select</option>
-
-          <option *ngFor="let item of priorities" [value]="item">
-            {{ item }}
+          <option
+            *ngFor="let item of priorities"
+            [value]="item">
+            Priority {{ item }}
           </option>
 
         </select>
-
       </div>
 
       <button
@@ -130,7 +154,6 @@
 
     </div>
 
-    <!-- DIVIDER -->
     <div class="filter-divider"></div>
 
     <!-- BOTTOM TOOLBAR -->
@@ -143,25 +166,34 @@
           type="text"
           placeholder="SEARCH......"
           [(ngModel)]="searchText"
+          (ngModelChange)="applyFilters()"
         />
 
-        <button type="button" aria-label="Search">
+        <button
+          type="button"
+          aria-label="Search"
+          (click)="applyFilters()">
+
           <svg viewBox="0 0 24 24">
             <circle cx="10.8" cy="10.8" r="7.2"></circle>
             <path d="M16 16L22 22"></path>
           </svg>
+
         </button>
 
       </div>
 
-      <!-- FILTER ICON -->
+      <!-- FILTER BUTTON -->
       <button
         type="button"
         class="filter-icon-button"
-        aria-label="Filter">
+        aria-label="Filter"
+        (click)="applyFilters()">
+
         <svg viewBox="0 0 24 24">
           <path d="M3 4H21L14 12V20L10 22V12L3 4Z"></path>
         </svg>
+
       </button>
 
       <!-- RESET -->
@@ -180,6 +212,155 @@
         (click)="toggleAssignedToMe()">
         Assigned To Me
       </button>
+
+    </div>
+
+  </div>
+
+  <!-- LOADING -->
+  <div
+    class="loading-container"
+    *ngIf="isLoading">
+    Loading Change Requests...
+  </div>
+
+  <!-- ERROR -->
+  <div
+    class="error-container"
+    *ngIf="!isLoading && errorMessage">
+
+    {{ errorMessage }}
+
+    <button
+      type="button"
+      (click)="getChangeRequests()">
+      Retry
+    </button>
+
+  </div>
+
+  <!-- RESULTS SUMMARY -->
+  <div
+    class="results-summary"
+    *ngIf="!isLoading && !errorMessage">
+
+    Showing {{ filteredChangeRequests.length }}
+    of {{ changeRequests.length }} Change Requests
+
+  </div>
+
+  <!-- EMPTY STATE -->
+  <div
+    class="empty-state"
+    *ngIf="
+      !isLoading &&
+      !errorMessage &&
+      filteredChangeRequests.length === 0
+    ">
+
+    No Change Requests found.
+
+  </div>
+
+  <!-- CHANGE REQUEST LIST -->
+  <div
+    class="change-request-list"
+    *ngIf="
+      !isLoading &&
+      !errorMessage &&
+      filteredChangeRequests.length > 0
+    ">
+
+    <div
+      class="change-request-card"
+      *ngFor="let item of filteredChangeRequests">
+
+      <!-- CARD HEADER -->
+      <div class="request-card-header">
+
+        <div>
+          <h3>{{ item.crcode || ('RFC-' + item.itcrid) }}</h3>
+          <p>{{ item.changeDesc || 'No description available' }}</p>
+        </div>
+
+        <!-- CARD ACTIONS -->
+        <div class="request-card-actions">
+
+          <span class="request-status">
+            {{ item.status || 'Pending' }}
+          </span>
+
+          <!-- EDIT DRAFT -->
+          <button
+            *ngIf="isDraft(item)"
+            type="button"
+            class="nav-button"
+            (click)="editDraft(item)">
+            Edit
+          </button>
+
+          <!-- VIEW APPROVAL -->
+          <button
+            *ngIf="!isDraft(item) && item.isSubmitted"
+            type="button"
+            class="nav-button"
+            (click)="openApproval(item)">
+            View Approval
+          </button>
+
+          <!-- EXECUTE -->
+          <button
+            *ngIf="item.isApproved"
+            type="button"
+            class="nav-button"
+            (click)="openExecution(item)">
+            Execute
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- CARD DETAILS -->
+      <div class="request-card-details">
+
+        <div>
+          <label>Request ID</label>
+          <span>{{ item.itcrid }}</span>
+        </div>
+
+        <div>
+          <label>Plant</label>
+          <span>{{ getPlantName(item.plantId) }}</span>
+        </div>
+
+        <div>
+          <label>Category</label>
+          <span>{{ getCategoryName(item.categoryId) }}</span>
+        </div>
+
+        <div>
+          <label>Classification</label>
+          <span>
+            {{ getClassificationName(item.classificationId) }}
+          </span>
+        </div>
+
+        <div>
+          <label>Priority</label>
+          <span>
+            {{ item.priorityType ? 'Priority ' + item.priorityType : '-' }}
+          </span>
+        </div>
+
+        <div>
+          <label>Request Date</label>
+          <span>
+            {{ item.crdate ? (item.crdate | date:'dd MMM yyyy') : '-' }}
+          </span>
+        </div>
+
+      </div>
 
     </div>
 

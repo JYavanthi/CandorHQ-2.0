@@ -25,6 +25,10 @@ namespace CandorHQ.Services
             _passwordHasher = new PasswordHasher<UserRegistration>();
         }
 
+        // ==========================================
+        // LOGIN
+        // ==========================================
+
         public async Task<(
             bool Success,
             string Message,
@@ -33,36 +37,24 @@ namespace CandorHQ.Services
             string? EmailAddress
         )> LoginAsync(LoginRequest request)
         {
-            // Validate request
             if (request == null ||
                 string.IsNullOrWhiteSpace(request.EmailAddress) ||
                 string.IsNullOrWhiteSpace(request.Password))
             {
-                return (
-                    false,
-                    "Email address and password are required.",
-                    null,
-                    null,
-                    null
-                );
+                return (false, "Email address and password are required.",
+                    null, null, null);
             }
 
-            // Get user using email address
             var user = await _repository.GetUserByEmailAsync(
                 request.EmailAddress.Trim());
 
-            if (user == null || string.IsNullOrWhiteSpace(user.Password))
+            if (user == null ||
+                string.IsNullOrWhiteSpace(user.Password))
             {
-                return (
-                    false,
-                    "Invalid email address or password.",
-                    null,
-                    null,
-                    null
-                );
+                return (false, "Invalid email address or password.",
+                    null, null, null);
             }
 
-            // Verify password
             var passwordResult = _passwordHasher.VerifyHashedPassword(
                 user,
                 user.Password,
@@ -70,21 +62,28 @@ namespace CandorHQ.Services
 
             if (passwordResult == PasswordVerificationResult.Failed)
             {
-                return (
-                    false,
-                    "Invalid email address or password.",
-                    null,
-                    null,
-                    null
-                );
+                return (false, "Invalid email address or password.",
+                    null, null, null);
             }
 
-            // Read JWT configuration
+            // Rehash automatically if the hashing format needs upgrading.
+            if (passwordResult == PasswordVerificationResult.SuccessRehashNeeded)
+            {
+                user.Password = _passwordHasher.HashPassword(
+                    user, request.Password);
+
+                await _repository.UpdatePasswordHashAsync(
+                    user.UserId, user.Password);
+            }
+
+            // ==========================================
+            // JWT CONFIGURATION
+            // ==========================================
+
             var jwtSection = _configuration.GetSection("Jwt");
 
             var key = jwtSection["Key"]
-                ?? throw new InvalidOperationException(
-                    "JWT key is missing.");
+                ?? throw new InvalidOperationException("JWT key is missing.");
 
             var issuer = jwtSection["Issuer"];
             var audience = jwtSection["Audience"];
@@ -92,7 +91,6 @@ namespace CandorHQ.Services
             var expiryMinutes = Convert.ToDouble(
                 jwtSection["ExpiryMinutes"] ?? "60");
 
-            // Create JWT security key
             var securityKey = new SymmetricSecurityKey(
                 Encoding.UTF8.GetBytes(key));
 
@@ -100,8 +98,8 @@ namespace CandorHQ.Services
                 securityKey,
                 SecurityAlgorithms.HmacSha256);
 
-            // Add user claims
-            var claims = new[]
+            // BASE CLAIMS
+            var claims = new List<Claim>
             {
                 new Claim(
                     ClaimTypes.NameIdentifier,
@@ -113,14 +111,21 @@ namespace CandorHQ.Services
 
                 new Claim(
                     ClaimTypes.Email,
-                    user.EmailAddress),
+                    user.EmailAddress ?? string.Empty),
 
                 new Claim(
                     "EmailAddress",
-                    user.EmailAddress)
+                    user.EmailAddress ?? string.Empty)
             };
 
-            // Generate JWT token
+            // ADD ADMIN ROLE ONLY FOR ADMIN USERS
+            if (user.IsAdmin)
+            {
+                claims.Add(new Claim(
+                    ClaimTypes.Role,
+                    "Admin"));
+            }
+
             var token = new JwtSecurityToken(
                 issuer: issuer,
                 audience: audience,
@@ -138,6 +143,43 @@ namespace CandorHQ.Services
                 user.UserId,
                 user.EmailAddress
             );
+        }
+
+        // ==========================================
+        // RESET PASSWORD
+        // ==========================================
+
+        public async Task<bool> ResetPasswordAsync(
+            int userId,
+            string newPassword)
+        {
+            if (userId <= 0)
+                throw new ArgumentException("Invalid user ID.");
+
+            if (string.IsNullOrWhiteSpace(newPassword))
+                throw new ArgumentException("Password is required.");
+
+            var user = await _repository.GetUserByIdAsync(userId);
+
+            if (user == null)
+                return false;
+
+            var passwordHash = _passwordHasher.HashPassword(
+                user,
+                newPassword);
+
+            return await _repository.UpdatePasswordHashAsync(
+                userId,
+                passwordHash);
+        }
+
+        // ==========================================
+        // GET ALL ACTIVE REGISTERED USERS
+        // ==========================================
+
+        public async Task<List<UserRegistration>> GetAllActiveUsersAsync()
+        {
+            return await _repository.GetAllActiveUsersAsync();
         }
     }
 }

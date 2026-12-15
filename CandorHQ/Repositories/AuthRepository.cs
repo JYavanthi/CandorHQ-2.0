@@ -35,5 +35,39 @@ namespace CandorHQ.Repositories
                     x.IsActive == true &&
                     x.IsDeleted == false);
         }
+
+        public async Task<List<UserRegistration>> GetAllActiveUsersAsync()
+        {
+            return await _context.UserRegistrations
+                .AsNoTracking()
+                .Where(x =>
+                    x.IsActive == true &&
+                    x.IsDeleted == false)
+                .OrderBy(x => x.FirstName)
+                .ToListAsync();
+        }
+
+
+        public async Task<bool> UpdatePasswordHashAsync(
+            int userId,
+            string passwordHash)
+        {
+            var user = await _context.UserRegistrations
+                .FirstOrDefaultAsync(x =>
+                    x.UserId == userId &&
+                    x.IsActive == true &&
+                    x.IsDeleted == false);
+
+            if (user == null)
+                return false;
+
+            user.Password = passwordHash;
+            user.ModifiedDt = DateTime.Now;
+
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
     }
 }

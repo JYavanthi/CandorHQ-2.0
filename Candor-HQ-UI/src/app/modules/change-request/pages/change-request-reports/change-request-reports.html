@@ -1,0 +1,274 @@
+
+<div class="reports-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-title">
+      <h2>Change Request Reports</h2>
+      <p>View, filter and export Change Request summaries.</p>
+    </div>
+
+    <button type="button" class="back-button" (click)="goBack()">
+      <span>←</span> Back
+    </button>
+  </div>
+
+  <!-- Report Toolbar -->
+  <div class="report-toolbar">
+
+    <div class="report-selector">
+      <label>Selector</label>
+      <select [(ngModel)]="reportType">
+        <option value="Summary Change Report">Summary Change Report</option>
+      </select>
+    </div>
+
+    <div class="export-actions">
+      <button type="button" class="export-button pdf-button"
+              (click)="exportPdf()">
+        <span class="export-icon">PDF</span>
+        Export PDF
+      </button>
+
+      <button type="button" class="export-button excel-button"
+              (click)="exportExcel()">
+        <span class="export-icon">XLS</span>
+        Export Excel
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Report Content -->
+  <div class="report-card">
+
+    <div class="report-card-header">
+      <div>
+        <h3>View Change Request Summary</h3>
+        <p>Filter Change Requests to generate the required summary.</p>
+      </div>
+
+      <button type="button" class="refresh-button"
+              (click)="refreshReport()">
+        ↻ Refresh
+      </button>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters-grid">
+
+      <div class="form-group">
+        <label>Plant</label>
+        <select [(ngModel)]="filters.plant">
+          <option value="">Select Plant</option>
+          <option *ngFor="let plant of plants" [value]="plant">
+            {{ plant }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Category</label>
+        <select [(ngModel)]="filters.category">
+          <option value="">Select Category</option>
+          <option *ngFor="let category of categories" [value]="category">
+            {{ category }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Classification</label>
+        <select [(ngModel)]="filters.classification">
+          <option value="">Select Classification</option>
+          <option *ngFor="let classification of classifications"
+                  [value]="classification">
+            {{ classification }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Priority</label>
+        <select [(ngModel)]="filters.priority">
+          <option value="">Select Priority</option>
+          <option *ngFor="let priority of priorities" [value]="priority">
+            {{ priority }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Start Date</label>
+        <input type="date" [(ngModel)]="filters.startDate">
+      </div>
+
+      <div class="form-group">
+        <label>End Date</label>
+        <input type="date" [(ngModel)]="filters.endDate">
+      </div>
+
+      <div class="form-group">
+        <label>Stage</label>
+        <select [(ngModel)]="filters.stage">
+          <option value="">Select Stage</option>
+          <option *ngFor="let stage of stages" [value]="stage">
+            {{ stage }}
+          </option>
+        </select>
+      </div>
+
+    </div>
+
+    <!-- Search and Actions -->
+    <div class="filter-footer">
+
+      <div class="search-box">
+        <span class="search-icon">⌕</span>
+        <input
+          type="text"
+          [(ngModel)]="searchRfc"
+          placeholder="Search RFC number..."
+          (keyup.enter)="applyFilters()">
+      </div>
+
+      <div class="filter-actions">
+        <button type="button" class="filter-button"
+                (click)="applyFilters()">
+          Filter
+        </button>
+
+        <button type="button" class="reset-button"
+                (click)="resetFilters()">
+          Reset
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Error / Loading -->
+    <div class="alert-error" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <div class="loading-state" *ngIf="isLoading">
+      Loading Change Request Reports...
+    </div>
+
+    <!-- Summary -->
+    <div class="summary-section" *ngIf="!isLoading">
+
+      <div class="summary-heading">
+        <div>
+          <h3>Change Request Status Summary</h3>
+          <p>Approval workflow status overview</p>
+        </div>
+
+        <span class="record-count">
+          {{ filteredChangeRequests.length }} Records
+        </span>
+      </div>
+
+      <div class="summary-grid">
+
+        <div class="summary-item">
+          <div class="summary-label">
+            <span class="summary-dot pending"></span>
+            Pending Approval
+          </div>
+          <div class="summary-value">
+            {{ summaryData[0].count }}
+          </div>
+        </div>
+
+        <div class="summary-item">
+          <div class="summary-label">
+            <span class="summary-dot level-one"></span>
+            Approval Level 1
+          </div>
+          <div class="summary-value">
+            {{ summaryData[1].count }}
+          </div>
+        </div>
+
+        <div class="summary-item">
+          <div class="summary-label">
+            <span class="summary-dot level-two"></span>
+            Approval Level 2
+          </div>
+          <div class="summary-value">
+            {{ summaryData[2].count }}
+          </div>
+        </div>
+
+        <div class="summary-item">
+          <div class="summary-label">
+            <span class="summary-dot level-three"></span>
+            Approval Level 3
+          </div>
+          <div class="summary-value">
+            {{ summaryData[3].count }}
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Detailed Report Table -->
+    <div class="table-section">
+
+      <div class="table-heading">
+        <div>
+          <h3>Change Request Details</h3>
+          <p>Filtered Change Request records</p>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th>RFC Number</th>
+              <th>Requestor</th>
+              <th>Description</th>
+              <th>Plant</th>
+              <th>Category</th>
+              <th>Classification</th>
+              <th>Priority</th>
+              <th>Stage</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let item of filteredChangeRequests">
+              <td class="rfc-number">{{ item.crcode || '-' }}</td>
+              <td>{{ item.crrequestedBy || '-' }}</td>
+              <td class="description-cell">{{ item.changeDesc || '-' }}</td>
+              <td>{{ item.plantId || '-' }}</td>
+              <td>{{ item.categoryId || '-' }}</td>
+              <td>{{ item.classificationId || '-' }}</td>
+              <td>{{ item.priorityType || '-' }}</td>
+              <td>{{ item.stage || '-' }}</td>
+              <td>
+                <span class="table-status">
+                  {{ item.status || '-' }}
+                </span>
+              </td>
+            </tr>
+
+            <tr *ngIf="filteredChangeRequests.length === 0 && !isLoading">
+              <td colspan="9" class="empty-state">
+                No Change Request records found.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

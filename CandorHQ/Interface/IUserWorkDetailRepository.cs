@@ -1,5 +1,4 @@
-﻿
-using CandorHQ.Modules;
+﻿using CandorHQ.Modules;
 
 namespace CandorHQ.Interface
 {

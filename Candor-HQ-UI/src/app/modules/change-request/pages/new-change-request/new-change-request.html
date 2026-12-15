@@ -1,0 +1,702 @@
+
+<div class="new-change-request-page">
+
+  <!-- PAGE HEADER -->
+  <div class="form-page-header">
+    <button type="button" class="back-button" routerLink="../">
+      <span class="back-arrow">←</span>
+      Back
+    </button>
+
+    <div class="header-title">
+      <img
+        src="assets/changeRequest.png"
+        alt="Change Request"
+        class="header-icon"
+      />
+      <div>
+        <h1>New Change Request</h1>
+        <p>Create and submit a new Request for Change (RFC)</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUCCESS MESSAGE -->
+  <div class="success-message" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+
+  <!-- ERROR MESSAGE -->
+  <div class="error-message" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <!-- FORM -->
+  <form #changeRequestFormRef="ngForm">
+
+    <!-- RFC DETAILS -->
+    <section class="form-section">
+
+      <div class="section-header">
+        <h2>RFC Details</h2>
+        <span>Basic information about the change request</span>
+      </div>
+
+      <div class="form-grid">
+
+        <!-- RFC DATE -->
+        <div class="form-group">
+          <label>RFC Date</label>
+          <input
+            type="date"
+            name="crdate"
+            [(ngModel)]="changeRequestForm.crdate"
+            disabled
+          />
+        </div>
+
+        <!-- CHANGE OWNER -->
+        <div class="form-group">
+          <label>Change Owner <span class="required">*</span></label>
+          <input
+            type="number"
+            name="crowner"
+            placeholder="Enter change owner ID"
+            [(ngModel)]="changeRequestForm.crowner"
+            required
+          />
+        </div>
+
+        <!-- INITIATOR -->
+        <div class="form-group">
+          <label>Initiator</label>
+          <input
+            type="number"
+            name="crinitiatedFor"
+            placeholder="Enter initiator ID"
+            [(ngModel)]="changeRequestForm.crinitiatedFor"
+          />
+        </div>
+
+        <!-- SUPPORT -->
+        <div class="form-group">
+          <label>Support <span class="required">*</span></label>
+          <select
+            name="supportId"
+            [(ngModel)]="changeRequestForm.supportId"
+            (ngModelChange)="onSupportChange()"
+            required
+          >
+            <option [ngValue]="null">Select Support</option>
+            <option
+              *ngFor="let item of supportOptions"
+              [ngValue]="item.supportId"
+            >
+              {{ item.supportName }}
+            </option>
+          </select>
+        </div>
+
+        <!-- PLANT -->
+        <div class="form-group">
+          <label>Plant <span class="required">*</span></label>
+          <select
+            name="plantId"
+            [(ngModel)]="changeRequestForm.plantId"
+            (ngModelChange)="onMasterSelectionChanged()"
+            required
+          >
+            <option [ngValue]="null">Select Plant</option>
+            <option
+              *ngFor="let item of plantOptions"
+              [ngValue]="item.plantId"
+            >
+              {{ item.name }}
+            </option>
+          </select>
+        </div>
+
+        <!-- PRIORITY -->
+        <div class="form-group">
+          <label>Priority <span class="required">*</span></label>
+          <select
+            name="priorityType"
+            [(ngModel)]="changeRequestForm.priorityType"
+            required
+          >
+            <option [ngValue]="null">Select Priority</option>
+            <option [ngValue]="1">High</option>
+            <option [ngValue]="2">Medium</option>
+            <option [ngValue]="3">Low</option>
+            <option [ngValue]="4">Critical</option>
+          </select>
+        </div>
+
+        <!-- REQUESTOR -->
+        <div class="form-group">
+          <label>Change Request By</label>
+          <input
+            type="number"
+            name="crrequestedBy"
+            placeholder="Enter requester ID"
+            [(ngModel)]="changeRequestForm.crrequestedBy"
+          />
+        </div>
+
+        <!-- CLASSIFICATION -->
+        <div class="form-group">
+          <label>Classification <span class="required">*</span></label>
+          <select
+            name="classificationId"
+            [(ngModel)]="changeRequestForm.classificationId"
+            (ngModelChange)="onMasterSelectionChanged()"
+            required
+          >
+            <option [ngValue]="null">Select Classification</option>
+            <option
+              *ngFor="let item of classificationOptions"
+              [ngValue]="item.itclassificationId"
+            >
+              {{ item.classificationName }}
+            </option>
+          </select>
+        </div>
+
+        <!-- CATEGORY -->
+        <div class="form-group">
+          <label>Category <span class="required">*</span></label>
+          <select
+            name="categoryId"
+            [(ngModel)]="changeRequestForm.categoryId"
+            (ngModelChange)="onCategoryChange()"
+            [disabled]="!changeRequestForm.supportId || isLoadingCategories"
+            required
+          >
+            <option [ngValue]="null">
+              {{ isLoadingCategories ? 'Loading...' : 'Select Category' }}
+            </option>
+            <option
+              *ngFor="let item of categoryOptions"
+              [ngValue]="item.itcategoryId"
+            >
+              {{ item.categoryName }}
+            </option>
+          </select>
+        </div>
+
+        <!-- SUB CATEGORY -->
+        <div class="form-group">
+          <label>Sub Category</label>
+          <select
+            name="categoryTypeId"
+            [(ngModel)]="changeRequestForm.categoryTypeId"
+            [disabled]="!changeRequestForm.categoryId || isLoadingSubCategories"
+          >
+            <option [ngValue]="null">
+              {{ isLoadingSubCategories ? 'Loading...' : 'Select Sub Category' }}
+            </option>
+            <option
+              *ngFor="let item of subCategoryOptions"
+              [ngValue]="item.categoryTypeId"
+            >
+              {{ item.categoryType }}
+            </option>
+          </select>
+        </div>
+
+        <!-- REFERENCE ID -->
+        <div class="form-group">
+          <label>Reference ID</label>
+          <input
+            type="number"
+            name="referenceId"
+            placeholder="Enter reference ID"
+            [(ngModel)]="changeRequestForm.referenceId"
+          />
+        </div>
+
+        <!-- REFERENCE TYPE -->
+        <div class="form-group">
+          <label>Reference Type</label>
+          <input
+            type="number"
+            name="referenceTyp"
+            placeholder="Enter reference type"
+            [(ngModel)]="changeRequestForm.referenceTyp"
+          />
+        </div>
+
+        <!-- REQUESTED DATE -->
+        <div class="form-group">
+          <label>Change Requested Date</label>
+          <input
+            type="date"
+            name="crrequestedDt"
+            [(ngModel)]="changeRequestForm.crrequestedDt"
+          />
+        </div>
+
+      </div>
+
+      <div class="checkbox-row">
+        <label>
+          <input
+            type="checkbox"
+            name="crremailNotification"
+            [(ngModel)]="changeRequestForm.crremailNotification"
+          />
+          Notify Change Requestor through Email
+        </label>
+      </div>
+
+    </section>
+
+    <!-- SYSTEM LANDSCAPE -->
+    <section class="form-section system-landscape-section">
+
+      <div class="section-header">
+        <h2>System Landscape</h2>
+        <span>Specify the affected system and change nature</span>
+      </div>
+
+      <div class="form-grid">
+
+        <!-- SYSTEM LANDSCAPE -->
+        <div class="form-group">
+          <label>System Landscape <span class="required">*</span></label>
+
+          <select
+            name="sysLandscapeId"
+            [(ngModel)]="changeRequestForm.sysLandscapeId"
+            [disabled]="isLoadingLandscapes"
+            required
+          >
+            <option [ngValue]="null">
+              {{ isLoadingLandscapes ? 'Loading...' : 'Select System Landscape' }}
+            </option>
+
+            <option
+              *ngFor="let item of filteredLandscapes"
+              [value]="item.sysLandscapeId"
+            >
+              {{ item.sysLandscapeName || item.sysLandscape || item.sysLandscape1 }}
+            </option>
+          </select>
+        </div>
+
+        <!-- NATURE OF CHANGE -->
+        <div class="form-group">
+          <label>Nature of Change</label>
+          <input
+            type="number"
+            name="natureOfChange"
+            placeholder="Enter nature of change ID"
+            [(ngModel)]="changeRequestForm.natureOfChange"
+          />
+        </div>
+
+        <!-- TRIGGERED BY -->
+        <div class="form-group">
+          <label>Triggered By</label>
+          <input
+            type="text"
+            name="triggeredBy"
+            placeholder="Enter triggered by"
+            [(ngModel)]="changeRequestForm.triggeredBy"
+          />
+        </div>
+
+      </div>
+    </section>
+
+    <!-- CHANGE OVERVIEW -->
+    <section class="form-section change-overview-section">
+
+      <div class="section-header">
+        <h2>Change Overview</h2>
+        <span>Describe the proposed change and its business justification</span>
+      </div>
+
+      <div class="change-overview-fields">
+
+        <div class="form-group full-width">
+          <label>
+            Change Description <span class="required">*</span>
+          </label>
+          <textarea
+            name="changeDesc"
+            rows="4"
+            placeholder="Describe the proposed change..."
+            [(ngModel)]="changeRequestForm.changeDesc"
+            required
+          ></textarea>
+        </div>
+
+        <div class="form-group full-width">
+          <label>
+            Reason for Change <span class="required">*</span>
+          </label>
+          <textarea
+            name="reasonForChange"
+            rows="3"
+            placeholder="Explain why this change is required..."
+            [(ngModel)]="changeRequestForm.reasonForChange"
+            required
+          ></textarea>
+        </div>
+
+        <div class="form-group full-width">
+          <label>Alternate Consideration</label>
+          <textarea
+            name="alternateConsidetation"
+            rows="3"
+            placeholder="Describe the alternative solutions considered..."
+            [(ngModel)]="changeRequestForm.alternateConsidetation"
+          ></textarea>
+        </div>
+
+        <div class="form-group full-width">
+          <label>Impact If Change Is Not Done</label>
+          <textarea
+            name="impactNotDoing"
+            rows="3"
+            placeholder="Describe the possible impact if this change is not implemented..."
+            [(ngModel)]="changeRequestForm.impactNotDoing"
+          ></textarea>
+        </div>
+
+        <div class="form-group full-width">
+          <label>Benefits</label>
+          <textarea
+            name="benefits"
+            rows="3"
+            placeholder="Describe the expected benefits..."
+            [(ngModel)]="changeRequestForm.benefits"
+          ></textarea>
+        </div>
+
+        <div class="form-group full-width">
+          <label>Business Impact</label>
+          <textarea
+            name="businessImpact"
+            rows="3"
+            placeholder="Describe the operational and business impact..."
+            [(ngModel)]="changeRequestForm.businessImpact"
+          ></textarea>
+        </div>
+
+        <div class="form-group full-width">
+          <label>Remarks</label>
+          <textarea
+            name="remarks"
+            rows="3"
+            placeholder="Enter additional remarks..."
+            [(ngModel)]="changeRequestForm.remarks"
+          ></textarea>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ATTACHMENTS -->
+    <section class="form-section">
+
+      <div class="section-header">
+        <h2>Attachments</h2>
+        <span>Supporting documents for the change request</span>
+      </div>
+
+      <div class="form-group full-width">
+        <label>Attachment Reference</label>
+        <input
+          type="text"
+          name="attachment"
+          placeholder="Enter attachment reference"
+          [(ngModel)]="changeRequestForm.attachment"
+        />
+      </div>
+
+    </section>
+
+    <!-- EFFORT AND COST -->
+    <section class="form-section">
+
+      <div class="section-header">
+        <h2>Effort &amp; Cost Estimation</h2>
+        <span>Provide estimated resources and completion details</span>
+      </div>
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>Estimated Cost</label>
+          <input
+            type="number"
+            min="0"
+            name="estimatedCost"
+            placeholder="Enter estimated cost"
+            [(ngModel)]="changeRequestForm.estimatedCost"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Currency</label>
+          <select
+            name="estimatedCostCurr"
+            [(ngModel)]="changeRequestForm.estimatedCostCurr"
+          >
+            <option value="INR">INR</option>
+            <option value="USD">USD</option>
+            <option value="EUR">EUR</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Estimated Effort</label>
+          <input
+            type="number"
+            min="0"
+            name="estimatedEffort"
+            placeholder="Enter effort"
+            [(ngModel)]="changeRequestForm.estimatedEffort"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Effort Unit</label>
+          <select
+            name="estimatedEffortUnit"
+            [(ngModel)]="changeRequestForm.estimatedEffortUnit"
+          >
+            <option value="Days">Days</option>
+            <option value="Hours">Hours</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Expected Completion Date</label>
+          <input
+            type="date"
+            name="estimatedDateCompletion"
+            [(ngModel)]="changeRequestForm.estimatedDateCompletion"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Rollback Plan</label>
+          <input
+            type="text"
+            name="rollbackPlan"
+            placeholder="Enter rollback plan"
+            [(ngModel)]="changeRequestForm.rollbackPlan"
+          />
+        </div>
+
+        <div class="form-group full-width">
+          <label>Backout Plan</label>
+          <textarea
+            name="backoutPlan"
+            rows="3"
+            placeholder="Enter backout plan..."
+            [(ngModel)]="changeRequestForm.backoutPlan"
+          ></textarea>
+        </div>
+
+      </div>
+
+      <div class="checkbox-row">
+        <label>
+          <input
+            type="checkbox"
+            name="downTimeRequired"
+            [(ngModel)]="changeRequestForm.downTimeRequired"
+          />
+          Downtime Required
+        </label>
+      </div>
+
+      <div
+        class="form-grid downtime-fields"
+        *ngIf="changeRequestForm.downTimeRequired"
+      >
+
+        <div class="form-group">
+          <label>Downtime From</label>
+          <input
+            type="datetime-local"
+            name="downTimeFromDate"
+            [(ngModel)]="changeRequestForm.downTimeFromDate"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Downtime To</label>
+          <input
+            type="datetime-local"
+            name="downTimeToDate"
+            [(ngModel)]="changeRequestForm.downTimeToDate"
+          />
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- IMPACTED AREAS -->
+    <section class="form-section">
+
+      <div class="section-header">
+        <h2>Impacted Areas</h2>
+        <span>Identify the departments and locations affected</span>
+      </div>
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>Impacted Location</label>
+          <input
+            type="text"
+            name="impactedLocation"
+            placeholder="Enter location"
+            [(ngModel)]="changeRequestForm.impactedLocation"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Impacted Department</label>
+          <input
+            type="text"
+            name="impactedDept"
+            placeholder="Enter department"
+            [(ngModel)]="changeRequestForm.impactedDept"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Impacted Function</label>
+          <input
+            type="text"
+            name="imactedFunc"
+            placeholder="Enter function"
+            [(ngModel)]="changeRequestForm.imactedFunc"
+          />
+        </div>
+
+      </div>
+    </section>
+
+    <!-- CHECKLIST -->
+    <section class="form-section">
+
+      <div class="section-header">
+        <h2>Check-List</h2>
+        <span>Change implementation checklist</span>
+      </div>
+
+      <div class="placeholder-panel">
+        Checklist items will be connected to the Checklist Template API.
+      </div>
+
+    </section>
+
+    <!-- GXP CLASSIFICATION -->
+    <section class="form-section">
+
+      <div class="section-header">
+        <h2>GxP Classification</h2>
+        <span>Regulatory and change control information</span>
+      </div>
+
+      <div class="checkbox-row">
+        <label>
+          <input
+            type="checkbox"
+            name="gxpclassification"
+            [(ngModel)]="changeRequestForm.gxpclassification"
+          />
+          GxP Classification Applicable
+        </label>
+      </div>
+
+      <div
+        class="form-grid gxp-fields"
+        *ngIf="changeRequestForm.gxpclassification"
+      >
+
+        <div class="form-group">
+          <label>GxP Plant ID</label>
+          <input
+            type="number"
+            name="gxpplantId"
+            placeholder="Enter GxP plant ID"
+            [(ngModel)]="changeRequestForm.gxpplantId"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Change Control Number</label>
+          <input
+            type="text"
+            name="changeControlNo"
+            placeholder="Enter control number"
+            [(ngModel)]="changeRequestForm.changeControlNo"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Change Control Date</label>
+          <input
+            type="date"
+            name="changeControlDt"
+            [(ngModel)]="changeRequestForm.changeControlDt"
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input
+              type="checkbox"
+              name="changeControlAttach"
+              [(ngModel)]="changeRequestForm.changeControlAttach"
+            />
+            Change Control Attachment Available
+          </label>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- FORM ACTIONS -->
+    <div class="form-actions">
+
+      <button
+        type="button"
+        class="clear-button"
+        [disabled]="isSaving"
+        (click)="clearForm()"
+      >
+        Clear
+      </button>
+
+      <button
+        type="button"
+        class="draft-button"
+        [disabled]="isSaving || changeRequestFormRef.invalid"
+        (click)="saveDraft()"
+      >
+        {{ isSaving ? 'Saving...' : 'Save Draft' }}
+      </button>
+
+      <button
+        type="button"
+        class="submit-button"
+        [disabled]="isSaving || changeRequestFormRef.invalid"
+        (click)="submitForApproval()"
+      >
+        {{ isSaving ? 'Submitting...' : 'Submit For Approval' }}
+      </button>
+
+    </div>
+
+  </form>
+</div>
