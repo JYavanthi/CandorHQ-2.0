@@ -3,7 +3,7 @@ using CandorHQ.Data;
 using CandorHQ.Interface;
 using CandorHQ.Modules;
 using Microsoft.EntityFrameworkCore;
-
+using System.Data;
 namespace CandorHQ.Repositories
 {
     public class ChangeRequestRepository : IChangeRequestRepository
@@ -258,6 +258,7 @@ namespace CandorHQ.Repositories
             return executionPlan;
         }
 
+
         public async Task<CrexecutionPlan?> UpdateExecutionPlanAsync(
             CrexecutionPlan executionPlan)
         {
@@ -268,9 +269,21 @@ namespace CandorHQ.Repositories
             if (existing == null)
                 return null;
 
+            // 1. Capture the previous status before updating
+            var previousStatus = existing.Status;
+
+            // 2. Update the execution plan with the latest values
+            _context.Entry(existing)
+                .CurrentValues.SetValues(executionPlan);
+
+            var currentDateTime = DateTime.Now;
+            existing.ModifiedDt = currentDateTime;
+
+            // 3. Create history using the latest task details
+            //    but retain the previous status for comparison
             var history = new CrexecutionPlanHistory
             {
-                CrhistoryDt = DateTime.Now,
+                CrhistoryDt = currentDateTime,
 
                 ItcrexecId = existing.ItcrexecId,
                 Itcrid = existing.Itcrid,
@@ -284,7 +297,8 @@ namespace CandorHQ.Repositories
                 EndDt = existing.EndDt,
                 Attachments = existing.Attachments,
 
-                Status = existing.Status,
+                Status = previousStatus,
+
                 ForwardStatus = existing.ForwardStatus,
                 ForwardedTo = existing.ForwardedTo,
                 ForwardedDt = existing.ForwardedDt,
@@ -306,19 +320,14 @@ namespace CandorHQ.Repositories
                 ModifiedDt = existing.ModifiedDt
             };
 
+            // 4. Save history and updated execution plan together
             await _context.Set<CrexecutionPlanHistory>()
                 .AddAsync(history);
-
-            _context.Entry(existing)
-                .CurrentValues.SetValues(executionPlan);
-
-            existing.ModifiedDt = DateTime.Now;
 
             await _context.SaveChangesAsync();
 
             return existing;
         }
-
         // ==========================================
         // EXECUTION PLAN HISTORY
         // ==========================================
@@ -491,6 +500,414 @@ namespace CandorHQ.Repositories
                 .Where(x => x.Crid == changeRequestId)
                 .OrderByDescending(x => x.CrhistoryDt)
                 .ToListAsync();
+        }
+
+        // ==========================================
+        // PICK EXECUTION TASK
+        // ==========================================
+
+        public async Task<bool> PickExecutionTaskAsync(int taskId, int userId)
+        {
+            using var transaction = await _context.Database
+                .BeginTransactionAsync(IsolationLevel.Serializable);
+
+            try
+            {
+                var task = await _context.Set<CrexecutionPlan>()
+                    .FirstOrDefaultAsync(x => x.ItcrexecId == taskId);
+
+                if (task == null)
+                    return false;
+
+                // Check whether the logged-in user owns the task.
+                // If forwarded, only the forwarded user can pick it.
+                bool isAssignedUser =
+                    task.AssignedTo == userId &&
+                    !string.Equals(
+                        task.ForwardStatus,
+                        "Forwarded",
+                        StringComparison.OrdinalIgnoreCase);
+
+                bool isForwardedUser =
+                    task.ForwardedTo == userId &&
+                    string.Equals(
+                        task.ForwardStatus,
+                        "Forwarded",
+                        StringComparison.OrdinalIgnoreCase);
+
+                if (!isAssignedUser && !isForwardedUser)
+                    return false;
+
+                // Prevent picking an already-picked task.
+                if (string.Equals(
+                    task.PickedStatus,
+                    "Picked",
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    return false;
+                }
+
+                var now = DateTime.Now;
+
+                // Save existing task details into history.
+                var history = new CrexecutionPlanHistory
+                {
+                    CrhistoryDt = now,
+
+                    ItcrexecId = task.ItcrexecId,
+                    Itcrid = task.Itcrid,
+                    SysLandscape = task.SysLandscape,
+
+                    ExecutionStepName = task.ExecutionStepName,
+                    ExecutionStepDesc = task.ExecutionStepDesc,
+
+                    AssignedTo = task.AssignedTo,
+                    StartDt = task.StartDt,
+                    EndDt = task.EndDt,
+                    Attachments = task.Attachments,
+
+                    Status = task.Status,
+                    ForwardStatus = task.ForwardStatus,
+                    ForwardedTo = task.ForwardedTo,
+                    ForwardedDt = task.ForwardedDt,
+                    ReasonForwarded = task.ReasonForwarded,
+
+                    Remarks = task.Remarks,
+                    PickedStatus = task.PickedStatus,
+                    PickedDt = task.PickedDt,
+
+                    ActualStartDt = task.ActualStartDt,
+                    ActualEndDt = task.ActualEndDt,
+
+                    DependSysLandscape = task.DependSysLandscape,
+                    DependTaskId = task.DependTaskId,
+
+                    CreatedBy = task.CreatedBy,
+                    CreatedDt = task.CreatedDt,
+                    ModifiedBy = task.ModifiedBy,
+                    ModifiedDt = task.ModifiedDt
+                };
+
+                await _context.Set<CrexecutionPlanHistory>()
+                    .AddAsync(history);
+
+                // Update task picking details.
+                task.PickedStatus = "Picked";
+                task.PickedDt = now;
+                task.ModifiedDt = now;
+
+                await _context.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+
+                return true;
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+        }
+
+        // ==========================================
+        // START EXECUTION TASK
+        // ==========================================
+
+        public async Task<bool> StartExecutionTaskAsync(int taskId, int userId)
+        {
+            using var transaction = await _context.Database
+                .BeginTransactionAsync(IsolationLevel.Serializable);
+
+            try
+            {
+                var task = await _context.Set<CrexecutionPlan>()
+                    .FirstOrDefaultAsync(x => x.ItcrexecId == taskId);
+
+                if (task == null)
+                    return false;
+
+                // Validate task ownership.
+                bool isAssignedUser =
+                    task.AssignedTo == userId &&
+                    !string.Equals(
+                        task.ForwardStatus,
+                        "Forwarded",
+                        StringComparison.OrdinalIgnoreCase);
+
+                bool isForwardedUser =
+                    task.ForwardedTo == userId &&
+                    string.Equals(
+                        task.ForwardStatus,
+                        "Forwarded",
+                        StringComparison.OrdinalIgnoreCase);
+
+                if (!isAssignedUser && !isForwardedUser)
+                    return false;
+
+                // Task must be picked before starting.
+                if (!string.Equals(
+                    task.PickedStatus,
+                    "Picked",
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    return false;
+                }
+
+                // Prevent starting an already-started or completed task.
+                if (string.Equals(task.Status, "In Progress",
+                        StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(task.Status, "Completed",
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    return false;
+                }
+
+                var now = DateTime.Now;
+
+                // Save existing task details into history.
+                var history = new CrexecutionPlanHistory
+                {
+                    CrhistoryDt = now,
+
+                    ItcrexecId = task.ItcrexecId,
+                    Itcrid = task.Itcrid,
+                    SysLandscape = task.SysLandscape,
+
+                    ExecutionStepName = task.ExecutionStepName,
+                    ExecutionStepDesc = task.ExecutionStepDesc,
+
+                    AssignedTo = task.AssignedTo,
+                    StartDt = task.StartDt,
+                    EndDt = task.EndDt,
+                    Attachments = task.Attachments,
+
+                    Status = task.Status,
+                    ForwardStatus = task.ForwardStatus,
+                    ForwardedTo = task.ForwardedTo,
+                    ForwardedDt = task.ForwardedDt,
+                    ReasonForwarded = task.ReasonForwarded,
+
+                    Remarks = task.Remarks,
+                    PickedStatus = task.PickedStatus,
+                    PickedDt = task.PickedDt,
+
+                    ActualStartDt = task.ActualStartDt,
+                    ActualEndDt = task.ActualEndDt,
+
+                    DependSysLandscape = task.DependSysLandscape,
+                    DependTaskId = task.DependTaskId,
+
+                    CreatedBy = task.CreatedBy,
+                    CreatedDt = task.CreatedDt,
+                    ModifiedBy = task.ModifiedBy,
+                    ModifiedDt = task.ModifiedDt
+                };
+
+                await _context.Set<CrexecutionPlanHistory>()
+                    .AddAsync(history);
+
+                // Update task status.
+                task.Status = "In Progress";
+                task.ActualStartDt = now;
+                task.ModifiedDt = now;
+
+                await _context.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+
+                return true;
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+        }
+
+        // ==========================================
+        // COMPLETE EXECUTION TASK
+        // ==========================================
+
+
+
+        public async Task<bool> CompleteExecutionTaskAsync(
+            int taskId,
+            int userId,
+            string? remarks)
+        {
+            using var transaction = await _context.Database
+                .BeginTransactionAsync(IsolationLevel.Serializable);
+
+            try
+            {
+                var task = await _context.Set<CrexecutionPlan>()
+                    .FirstOrDefaultAsync(x => x.ItcrexecId == taskId);
+
+                if (task == null)
+                    return false;
+
+                bool isAssignedUser =
+                    task.AssignedTo == userId &&
+                    !string.Equals(
+                        task.ForwardStatus,
+                        "Forwarded",
+                        StringComparison.OrdinalIgnoreCase);
+
+                bool isForwardedUser =
+                    task.ForwardedTo == userId &&
+                    string.Equals(
+                        task.ForwardStatus,
+                        "Forwarded",
+                        StringComparison.OrdinalIgnoreCase);
+
+                if (!isAssignedUser && !isForwardedUser)
+                    return false;
+
+                if (!string.Equals(
+                    task.Status,
+                    "In Progress",
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    return false;
+                }
+
+                var now = DateTime.Now;
+
+                // 1. Capture previous status
+                var previousStatus = task.Status;
+
+                // 2. Update execution task
+                task.Status = "Completed";
+                task.ActualEndDt = now;
+                task.Remarks = remarks;
+                task.ModifiedDt = now;
+
+                // 3. Create execution history
+                var history = new CrexecutionPlanHistory
+                {
+                    CrhistoryDt = now,
+
+                    ItcrexecId = task.ItcrexecId,
+                    Itcrid = task.Itcrid,
+                    SysLandscape = task.SysLandscape,
+
+                    ExecutionStepName = task.ExecutionStepName,
+                    ExecutionStepDesc = task.ExecutionStepDesc,
+
+                    AssignedTo = task.AssignedTo,
+                    StartDt = task.StartDt,
+                    EndDt = task.EndDt,
+                    Attachments = task.Attachments,
+
+                    Status = previousStatus,
+
+                    ForwardStatus = task.ForwardStatus,
+                    ForwardedTo = task.ForwardedTo,
+                    ForwardedDt = task.ForwardedDt,
+                    ReasonForwarded = task.ReasonForwarded,
+
+                    Remarks = task.Remarks,
+                    PickedStatus = task.PickedStatus,
+                    PickedDt = task.PickedDt,
+
+                    ActualStartDt = task.ActualStartDt,
+                    ActualEndDt = task.ActualEndDt,
+
+                    DependSysLandscape = task.DependSysLandscape,
+                    DependTaskId = task.DependTaskId,
+
+                    CreatedBy = task.CreatedBy,
+                    CreatedDt = task.CreatedDt,
+                    ModifiedBy = task.ModifiedBy,
+                    ModifiedDt = task.ModifiedDt
+                };
+
+                await _context.Set<CrexecutionPlanHistory>()
+                    .AddAsync(history);
+
+                // 4. Save task completion and history
+                await _context.SaveChangesAsync();
+
+                // 5. Check all execution tasks for this Change Request
+                var totalTaskCount = await _context.Set<CrexecutionPlan>()
+                    .CountAsync(x => x.Itcrid == task.Itcrid);
+
+                var completedTaskCount = await _context.Set<CrexecutionPlan>()
+                    .CountAsync(x =>
+                        x.Itcrid == task.Itcrid &&
+                        x.Status != null &&
+                        x.Status.ToLower() == "completed");
+
+                // 6. Mark Change Request as Implemented
+                if (totalTaskCount > 0 &&
+                    totalTaskCount == completedTaskCount)
+                {
+                    var changeRequest = await _context.Set<ChangeRequest>()
+                        .FirstOrDefaultAsync(x => x.Itcrid == task.Itcrid);
+
+                    if (changeRequest != null)
+                    {
+                        changeRequest.IsImplemented = true;
+                        changeRequest.Status = "Implemented";
+                        changeRequest.ModifiedDt = now;
+
+                        await _context.SaveChangesAsync();
+                    }
+                }
+
+                // 7. Commit transaction
+                await transaction.CommitAsync();
+
+                return true;
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+        }
+
+
+        // ==========================================
+        // PREDEFINED TASK TEMPLATES
+        // ==========================================
+
+        public async Task<List<Crtemplate>> GetActiveTemplatesAsync(
+            int supportId,
+            int categoryId,
+            int categoryTypId)
+        {
+            return await _context.Set<Crtemplate>()
+                .AsNoTracking()
+                .Where(x =>
+                    x.IsActive == true &&
+                    x.SupportId == supportId &&
+                    x.CategoryId == categoryId &&
+                    x.CategoryTypId == categoryTypId)
+                .OrderBy(x => x.TemplateName)
+                .ToListAsync();
+        }
+
+        public async Task<List<CrtemplateDtl>> GetTemplateDetailsAsync(
+            int templateId)
+        {
+            return await _context.Set<CrtemplateDtl>()
+                .AsNoTracking()
+                .Where(x =>
+                    x.CrtemplateId == templateId &&
+                    x.IsActive == true)
+                .OrderBy(x => x.Priority)
+                .ToListAsync();
+        }
+
+        public async Task<UserRegistration?> GetUserByIdAsync(int userId)
+        {
+            return await _context.Set<UserRegistration>()
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x =>
+                    x.UserId == userId &&
+                    x.IsActive == true &&
+                    x.IsDeleted != true);
         }
     }
 }

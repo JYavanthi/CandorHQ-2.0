@@ -1,0 +1,386 @@
+
+.release-page {
+  padding: 24px;
+  background: #f4f8f9;
+  min-height: 100%;
+  color: #344b5a;
+}
+
+/* PAGE HEADER */
+.release-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.release-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  h1 {
+    margin: 0;
+    color: #087f86;
+    font-size: 25px;
+    font-weight: 650;
+  }
+
+  p {
+    margin: 6px 0 0;
+    color: #82919a;
+    font-size: 13px;
+  }
+}
+
+.release-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: #e0f3f3;
+  color: #078c92;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21px;
+}
+
+.back-button {
+  padding: 11px 18px;
+  border: 1px solid #c8dfe0;
+  border-radius: 7px;
+  background: #fff;
+  color: #087f86;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+
+  &:hover {
+    background: #eaf6f6;
+  }
+}
+
+/* RFC INFORMATION */
+.release-rfc-card {
+  display: flex;
+  align-items: center;
+  gap: 70px;
+  padding: 20px 24px;
+  margin-bottom: 22px;
+  background: #fff;
+  border: 1px solid #e3ebed;
+  border-left: 4px solid #07969b;
+  border-radius: 10px;
+  box-shadow: 0 3px 12px rgba(30, 70, 80, 0.04);
+
+  label {
+    display: block;
+    margin-bottom: 8px;
+    color: #89979e;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  h2 {
+    margin: 0;
+    color: #087f86;
+    font-size: 21px;
+    font-weight: 650;
+  }
+}
+
+/* COMMON CARDS */
+.release-form-card,
+.release-list-card {
+  padding: 24px;
+  margin-bottom: 22px;
+  background: #fff;
+  border: 1px solid #e4ebed;
+  border-radius: 10px;
+  box-shadow: 0 3px 12px rgba(30, 70, 80, 0.04);
+}
+
+.section-heading {
+  margin-bottom: 23px;
+
+  h2 {
+    margin: 0;
+    color: #087f86;
+    font-size: 19px;
+    font-weight: 650;
+  }
+
+  p {
+    margin: 7px 0 0;
+    color: #89969e;
+    font-size: 13px;
+  }
+}
+
+/* FORM */
+.release-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 24px;
+}
+
+.form-group {
+  min-width: 0;
+
+  label {
+    display: block;
+    margin-bottom: 9px;
+    color: #526570;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  label span {
+    color: #dc5555;
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 13px;
+    border: 1px solid #dce5e8;
+    border-radius: 7px;
+    outline: none;
+    background: #fff;
+    color: #40545f;
+    font-family: inherit;
+    font-size: 13px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  input,
+  select {
+    min-height: 43px;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 105px;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    border-color: #07969b;
+    box-shadow: 0 0 0 3px rgba(7, 150, 155, 0.08);
+  }
+
+  input:disabled,
+  select:disabled,
+  textarea:disabled {
+    background: #f4f6f7;
+    cursor: not-allowed;
+  }
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+/* MESSAGES */
+.message {
+  padding: 11px 14px;
+  margin-top: 18px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.error-message {
+  background: #fff0ef;
+  border: 1px solid #f3d0cc;
+  color: #bd443b;
+}
+
+.success-message {
+  background: #edf8f0;
+  border: 1px solid #ccebd3;
+  color: #31834a;
+}
+
+/* FORM ACTIONS */
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+
+  button {
+    min-width: 115px;
+    padding: 11px 20px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.clear-button {
+  border: 1px solid #d5dfe2;
+  background: #fff;
+  color: #61727c;
+
+  &:hover:not(:disabled) {
+    background: #f4f7f8;
+  }
+}
+
+.save-button {
+  border: 1px solid #078c92;
+  background: #078c92;
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    background: #06777c;
+  }
+}
+
+/* RELEASE TABLE */
+.release-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.release-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 750px;
+
+  th {
+    padding: 14px 13px;
+    background: #f1f7f8;
+    color: #536a75;
+    font-size: 12px;
+    font-weight: 650;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid #e0e9eb;
+  }
+
+  td {
+    padding: 15px 13px;
+    color: #526570;
+    font-size: 13px;
+    border-bottom: 1px solid #edf0f1;
+    vertical-align: middle;
+  }
+
+  tbody tr:hover {
+    background: #f8fbfb;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+}
+
+.comments-cell {
+  min-width: 180px;
+  max-width: 300px;
+  white-space: normal;
+  line-height: 1.5;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 6px 11px;
+  border-radius: 20px;
+  background: #fff4df;
+  color: #a66b20;
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+/* LOADING AND EMPTY STATES */
+.table-loading,
+.empty-release {
+  padding: 35px 15px;
+  color: #87959d;
+  font-size: 13px;
+  text-align: center;
+}
+
+.empty-release {
+  background: #fafcfc;
+  border: 1px dashed #d8e3e5;
+  border-radius: 8px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+
+  .release-page {
+    padding: 15px;
+  }
+
+  .release-page-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .release-title h1 {
+    font-size: 21px;
+  }
+
+  .release-rfc-card {
+    gap: 35px;
+    padding: 17px;
+  }
+
+  .release-form-card,
+  .release-list-card {
+    padding: 18px;
+  }
+
+  .release-form-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .full-width {
+    grid-column: auto;
+  }
+
+  .form-actions {
+    flex-wrap: wrap;
+  }
+
+}
+
+@media (max-width: 480px) {
+
+  .release-rfc-card {
+    justify-content: space-between;
+    gap: 15px;
+  }
+
+  .release-rfc-card h2 {
+    font-size: 18px;
+  }
+
+  .form-actions {
+    flex-direction: column-reverse;
+
+    button {
+      width: 100%;
+    }
+  }
+
+}

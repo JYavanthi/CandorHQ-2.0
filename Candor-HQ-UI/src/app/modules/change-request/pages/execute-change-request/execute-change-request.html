@@ -1,4 +1,3 @@
-
 <div class="execute-page">
 
     <!-- Header -->
@@ -46,14 +45,38 @@
     </div>
 
     <!-- RFC Navigation -->
-    <div class="section-tabs">
-        <button type="button" class="tab-button">RFC</button>
-        <button type="button" class="tab-button">APPROVAL</button>
-        <button type="button" class="tab-button active">EXECUTE</button>
-        <button type="button" class="tab-button">HISTORY</button>
-    </div>
+<div class="section-tabs">
+<button
+  type="button"
+  class="tab-button"
+  (click)="goToTab('RFC')">
+  RFC
+</button>
 
+<button
+  type="button"
+  class="tab-button"
+  (click)="goToTab('APPROVAL')">
+  APPROVAL
+</button>
+  <button
+    type="button"
+    class="tab-button"
+    [class.active]="activeTab === 'EXECUTE'"
+    (click)="setActiveTab('EXECUTE')">
+    EXECUTE
+  </button>
+
+  <button
+    type="button"
+    class="tab-button"
+    [class.active]="activeTab === 'HISTORY'"
+    (click)="setActiveTab('HISTORY')">
+    HISTORY
+  </button>
+</div>
     <!-- Implementation Plan -->
+     <ng-container *ngIf="activeTab === 'EXECUTE'">
     <div class="content-card">
 
         <div class="card-header">
@@ -93,9 +116,7 @@
                         [class.selected-row]="selectedTask?.itcrexecId === task.itcrexecId">
 
                         <td>
-                            <button type="button"
-                                class="action-button"
-                                (click)="selectTask(task)">
+                            <button type="button" class="action-button" (click)="selectTask(task)">
                                 Update
                             </button>
                         </td>
@@ -160,14 +181,11 @@
                     System Landscape <span class="required">*</span>
                 </label>
 
-                <select [(ngModel)]="taskForm.sysLandscape"
-                    name="sysLandscape"
-                    required>
+                <select [(ngModel)]="taskForm.sysLandscape" name="sysLandscape" required>
 
                     <option value="">Select System Landscape</option>
 
-                    <option *ngFor="let landscape of systemLandscapes"
-                        [ngValue]="landscape.sysLandscapeId">
+                    <option *ngFor="let landscape of systemLandscapes" [ngValue]="landscape.sysLandscapeId">
                         {{ landscape.sysLandscapeName }}
                     </option>
 
@@ -200,13 +218,11 @@
             <div class="form-group">
                 <label>Assigned To <span class="required">*</span></label>
 
-                <select [(ngModel)]="taskForm.assignedTo"
-                    name="assignedTo">
+                <select [(ngModel)]="taskForm.assignedTo" name="assignedTo">
 
                     <option value="">Select User</option>
 
-                    <option *ngFor="let user of users"
-                        [ngValue]="user.userId">
+                    <option *ngFor="let user of users" [ngValue]="user.userId">
 
                         {{ user.fullName }}
 
@@ -223,8 +239,7 @@
             <div class="form-group">
                 <label>Forward Status</label>
 
-                <select [(ngModel)]="taskForm.forwardStatus"
-                    (ngModelChange)="onForwardStatusChange()">
+                <select [(ngModel)]="taskForm.forwardStatus" (ngModelChange)="onForwardStatusChange()">
 
                     <option *ngFor="let status of forwardStatuses" [value]="status">
                         {{ status }}
@@ -237,14 +252,12 @@
             <div class="form-group">
                 <label>Forwarded To (Registered User)</label>
 
-                <select [(ngModel)]="taskForm.forwardedTo"
-                    name="forwardedTo"
+                <select [(ngModel)]="taskForm.forwardedTo" name="forwardedTo"
                     [disabled]="taskForm.forwardStatus === 'Not Forwarded'">
 
                     <option value="">Select User</option>
 
-                    <option *ngFor="let user of users"
-                        [ngValue]="user.userId">
+                    <option *ngFor="let user of users" [ngValue]="user.userId">
 
                         {{ user.fullName }}
 
@@ -261,8 +274,7 @@
             <div class="form-group">
                 <label>Forwarded Date</label>
 
-                <input type="date"
-                    [(ngModel)]="taskForm.forwardedDate"
+                <input type="date" [(ngModel)]="taskForm.forwardedDate"
                     [disabled]="taskForm.forwardStatus === 'Not Forwarded'">
             </div>
 
@@ -270,8 +282,7 @@
             <div class="form-group">
                 <label>Reason for Forwarding</label>
 
-                <select [(ngModel)]="taskForm.forwardingReason"
-                    [disabled]="taskForm.forwardStatus === 'Not Forwarded'">
+                <select [(ngModel)]="taskForm.forwardingReason" [disabled]="taskForm.forwardStatus === 'Not Forwarded'">
 
                     <option value="">Select Category</option>
                     <option value="Workload">Workload</option>
@@ -285,8 +296,7 @@
             <div class="form-group">
                 <label>Picked Status</label>
 
-                <select [(ngModel)]="taskForm.pickedStatus"
-                    (ngModelChange)="onPickedStatusChange()">
+                <select [(ngModel)]="taskForm.pickedStatus" (ngModelChange)="onPickedStatusChange()">
 
                     <option *ngFor="let status of pickedStatuses" [value]="status">
                         {{ status }}
@@ -299,8 +309,7 @@
             <div class="form-group">
                 <label>Picked Date</label>
 
-                <input type="date"
-                    [(ngModel)]="taskForm.pickedDate"
+                <input type="date" [(ngModel)]="taskForm.pickedDate"
                     [disabled]="taskForm.pickedStatus === 'Not Picked'">
             </div>
 
@@ -329,22 +338,43 @@
 
         <!-- Execution Step Details -->
         <div class="execution-details">
+<!-- Task Template -->
+<!-- Task Template -->
+<div class="form-group full-width">
+    <label for="taskTemplate">Task Template</label>
 
+    <select
+        id="taskTemplate"
+        name="taskTemplate"
+        [(ngModel)]="selectedTemplateId"
+        (ngModelChange)="onTemplateChange()"
+        [disabled]="isApplyingTemplate">
+
+        <option value="">Select Task Template</option>
+
+        <option
+            *ngFor="let template of templates"
+            [value]="template.crtemplateId">
+{{ template.templateName }} (ID: {{ template.crtemplateId }})        </option>
+
+    </select>
+
+    <small *ngIf="isApplyingTemplate">
+        Adding template tasks, please wait...
+    </small>
+</div>
             <div class="form-group full-width">
                 <label>
                     Execution Step Name <span class="required">*</span>
                 </label>
 
-                <input type="text"
-                    [(ngModel)]="taskForm.executionStepName"
-                    placeholder="Enter execution step name">
+                <input type="text" [(ngModel)]="taskForm.executionStepName" placeholder="Enter execution step name">
             </div>
 
             <div class="form-group full-width">
                 <label>Execution Step Description</label>
 
-                <textarea rows="4"
-                    [(ngModel)]="taskForm.executionStepDescription"
+                <textarea rows="4" [(ngModel)]="taskForm.executionStepDescription"
                     placeholder="Enter execution step description">
                 </textarea>
             </div>
@@ -352,9 +382,7 @@
             <div class="form-group full-width">
                 <label>Remarks</label>
 
-                <textarea rows="3"
-                    [(ngModel)]="taskForm.remarks"
-                    placeholder="Write your remarks">
+                <textarea rows="3" [(ngModel)]="taskForm.remarks" placeholder="Write your remarks">
                 </textarea>
             </div>
 
@@ -363,29 +391,25 @@
         <!-- Form Actions -->
         <div class="form-actions">
 
-            <button type="button"
-                class="btn-secondary"
-                (click)="clearForm()"
-                [disabled]="isSaving">
+            <button type="button" class="btn-secondary" (click)="clearForm()" [disabled]="isSaving">
                 Clear
             </button>
 
-            <button type="button"
-                class="btn-primary"
-                (click)="saveTask()"
-                [disabled]="isSaving">
+            <button type="button" class="btn-primary" (click)="saveTask()" [disabled]="isSaving">
 
                 {{ isSaving
-                    ? 'Saving...'
-                    : (selectedTask ? 'Update Task' : 'Save Task') }}
+                ? 'Saving...'
+                : (selectedTask ? 'Update Task' : 'Save Task') }}
 
             </button>
 
         </div>
 
     </div>
+    </ng-container>
 
     <!-- Execution Plan History -->
+     <ng-container *ngIf="activeTab === 'HISTORY'">
     <div class="content-card">
 
         <div class="card-header">
@@ -422,13 +446,12 @@
 
                 <tbody>
 
-                    <tr *ngFor="let history of executionPlanHistory">
-
+                    <tr *ngFor="let history of executionPlanHistory; let i = index">
                         <!-- History Date -->
                         <td>
                             {{ history.crhistoryDt
-                                ? (history.crhistoryDt | date:'dd-MM-yyyy HH:mm')
-                                : '-' }}
+                            ? (history.crhistoryDt | date:'dd-MM-yyyy HH:mm')
+                            : '-' }}
                         </td>
 
                         <!-- RFC Number -->
@@ -451,12 +474,12 @@
                         </td>
 
                         <!-- Current Status -->
+                        <!-- Current Status -->
                         <td>
                             <span class="status-badge">
-                                {{ getCurrentTaskStatus(history.itcrexecId) }}
+                                {{ getHistoryCurrentStatus(history, i) }}
                             </span>
                         </td>
-
                         <!-- Assigned Registered User -->
                         <td>
                             {{ getUserName(history.assignedTo) }}
@@ -470,15 +493,15 @@
                         <!-- Actual Start Date -->
                         <td>
                             {{ history.actualStartDt
-                                ? (history.actualStartDt | date:'dd-MM-yyyy')
-                                : '-' }}
+                            ? (history.actualStartDt | date:'dd-MM-yyyy')
+                            : '-' }}
                         </td>
 
                         <!-- Actual End Date -->
                         <td>
                             {{ history.actualEndDt
-                                ? (history.actualEndDt | date:'dd-MM-yyyy')
-                                : '-' }}
+                            ? (history.actualEndDt | date:'dd-MM-yyyy')
+                            : '-' }}
                         </td>
 
                         <!-- Remarks -->
@@ -500,5 +523,7 @@
         </div>
 
     </div>
+    </ng-container>
+
 
 </div>

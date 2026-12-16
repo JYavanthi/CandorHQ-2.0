@@ -1,0 +1,138 @@
+
+<div class="assigned-tasks-page">
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div>
+      <h2>My Assigned Tasks</h2>
+      <p>View and manage your assigned and forwarded execution tasks.</p>
+    </div>
+
+    <button class="refresh-btn"
+            (click)="refreshTasks()"
+            [disabled]="isLoading">
+      Refresh
+    </button>
+  </div>
+
+  <!-- ERROR MESSAGE -->
+  <div class="error-message" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading-container" *ngIf="isLoading">
+    Loading your tasks...
+  </div>
+
+  <!-- TASK TABLE -->
+  <div class="table-container" *ngIf="!isLoading">
+
+    <table *ngIf="tasks.length > 0; else noTasks">
+
+      <thead>
+        <tr>
+          <th>Task ID</th>
+          <th>RFC ID</th>
+          <th>Execution Step</th>
+          <th>Description</th>
+          <th>Assigned To</th>
+          <th>Start Date</th>
+          <th>End Date</th>
+          <th>Status</th>
+          <th>Pick Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let task of tasks">
+
+          <td>{{ task.itcrexecId }}</td>
+
+          <td>{{ task.itcrid }}</td>
+
+          <td>
+            <span class="task-name">
+              {{ task.executionStepName || '-' }}
+            </span>
+          </td>
+
+          <td class="description-cell">
+            {{ task.executionStepDesc || '-' }}
+          </td>
+
+          <td>{{ task.assignedTo }}</td>
+
+          <td>
+            {{ task.startDt ? (task.startDt | date:'dd MMM yyyy') : '-' }}
+          </td>
+
+          <td>
+            {{ task.endDt ? (task.endDt | date:'dd MMM yyyy') : '-' }}
+          </td>
+
+          <td>
+            <span class="status-badge"
+                  [ngClass]="getStatusClass(task.status)">
+              {{ task.status || 'Pending' }}
+            </span>
+          </td>
+
+          <td>
+            <span class="pick-badge"
+                  [ngClass]="getPickStatusClass(task.pickedStatus)">
+              {{ task.pickedStatus || 'Not Picked' }}
+            </span>
+          </td>
+
+          <td>
+            <div class="action-buttons">
+
+              <button
+                *ngIf="(task.pickedStatus || '').toLowerCase() !== 'picked'
+                       && (task.status || '').toLowerCase() === 'pending'"
+                class="action-btn pick-btn"
+                (click)="pickTask(task)">
+                Pick
+              </button>
+
+              <button
+                *ngIf="(task.pickedStatus || '').toLowerCase() === 'picked'
+                       && (task.status || '').toLowerCase() === 'pending'"
+                class="action-btn start-btn"
+                (click)="startTask(task)">
+                Start
+              </button>
+
+              <button
+                *ngIf="(task.status || '').toLowerCase() === 'in progress'"
+                class="action-btn complete-btn"
+                (click)="completeTask(task)">
+                Complete
+              </button>
+
+              <span
+                *ngIf="(task.status || '').toLowerCase() === 'completed'"
+                class="completed-text">
+                Completed
+              </span>
+
+            </div>
+          </td>
+
+        </tr>
+      </tbody>
+
+    </table>
+
+    <ng-template #noTasks>
+      <div class="empty-state">
+        <h3>No Assigned Tasks</h3>
+        <p>You currently don't have any assigned or forwarded tasks.</p>
+      </div>
+    </ng-template>
+
+  </div>
+
+</div>

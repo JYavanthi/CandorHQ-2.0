@@ -73,5 +73,32 @@ namespace CandorHQ.Interface
 
         // GET TASKS ASSIGNED OR FORWARDED TO A REGISTERED USER
         Task<List<CrexecutionPlan>> GetMyAssignedTasksAsync(int userId);
+
+        // PICK EXECUTION TASK
+        Task<bool> PickExecutionTaskAsync(int taskId, int userId);
+
+        Task<bool> StartExecutionTaskAsync(int taskId, int userId);
+        // COMPLETE EXECUTION TASK
+        Task<bool> CompleteExecutionTaskAsync(
+            int taskId,
+            int userId,
+            string? remarks);
+
+        // ==========================================
+        // PREDEFINED TASK TEMPLATES
+        // ==========================================
+
+        Task<List<Crtemplate>> GetActiveTemplatesAsync(
+            int supportId,
+            int categoryId,
+            int categoryTypId);
+
+        Task<List<CrtemplateDtl>> GetTemplateDetailsAsync(
+            int templateId);
+
+        Task<UserRegistration?> GetUserByIdAsync(int userId);
+
+
     }
+
 }

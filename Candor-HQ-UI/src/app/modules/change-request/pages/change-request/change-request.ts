@@ -144,44 +144,50 @@ export class ChangeRequest implements OnInit {
            item?.isSubmitted !== true;
   }
 
+  // CHECK WHETHER RFC IS IMPLEMENTED
+  isImplemented(item: any): boolean {
+    return item?.isImplemented === true ||
+           item?.isImplemented === 1 ||
+           String(item?.isImplemented).toLowerCase() === 'true' ||
+           String(item?.status || '').trim().toLowerCase() === 'implemented';
+  }
+
   // EDIT EXISTING DRAFT
+  editDraft(item: any): void {
 
-editDraft(item: any): void {
+    if (!item?.itcrid) {
+      console.error('Change Request ID is missing:', item);
+      return;
+    }
 
-  if (!item?.itcrid) {
-    console.error('Change Request ID is missing:', item);
-    return;
-  }
+    if (!this.isDraft(item)) {
+      console.warn('Only Draft Change Requests can be edited.');
+      return;
+    }
 
-  if (!this.isDraft(item)) {
-    console.warn('Only Draft Change Requests can be edited.');
-    return;
-  }
+    const requestId = Number(item.itcrid);
 
-  const requestId = Number(item.itcrid);
-
-  this.router.navigate(
-    ['/dashboard/change-request/new'],
-    {
-      queryParams: {
-        id: requestId,
-        mode: 'edit'
+    this.router.navigate(
+      ['/dashboard/change-request/new'],
+      {
+        queryParams: {
+          id: requestId,
+          mode: 'edit'
+        }
       }
-    }
-  ).then(navigated => {
+    ).then(navigated => {
 
-    if (navigated) {
-      console.log('Opening Draft for editing:', requestId);
-    } else {
-      console.error('Navigation to Edit Draft failed.');
-    }
+      if (navigated) {
+        console.log('Opening Draft for editing:', requestId);
+      } else {
+        console.error('Navigation to Edit Draft failed.');
+      }
 
-  }).catch(error => {
-    console.error('Edit Draft navigation error:', error);
-  });
+    }).catch(error => {
+      console.error('Edit Draft navigation error:', error);
+    });
 
-}
-
+  }
 
   // GET PLANT NAME
   getPlantName(plantId: number | null): string {
@@ -252,6 +258,40 @@ editDraft(item: any): void {
         }
       }
     );
+
+  }
+
+  // OPEN RELEASE PAGE
+  openRelease(item: any): void {
+
+    if (!item?.itcrid) {
+      console.error('Change Request ID is missing:', item);
+      return;
+    }
+
+    if (!this.isImplemented(item)) {
+      console.warn('Only Implemented Change Requests can be released.');
+      return;
+    }
+
+    this.router.navigate(
+      ['/dashboard/change-request/release'],
+      {
+        queryParams: {
+          id: Number(item.itcrid)
+        }
+      }
+    ).then(navigated => {
+
+      if (navigated) {
+        console.log('Opening Release page for RFC:', item.itcrid);
+      } else {
+        console.error('Navigation to Release page failed.');
+      }
+
+    }).catch(error => {
+      console.error('Release navigation error:', error);
+    });
 
   }
 

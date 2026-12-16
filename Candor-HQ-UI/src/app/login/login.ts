@@ -5,7 +5,7 @@ import {
   FormGroup,
   Validators
 } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Router } from '@angular/router';
 
 @Component({
@@ -22,6 +22,7 @@ export class Login {
   isLoading = false;
 
   private apiUrl = 'https://localhost:7188/api/Auth/Login';
+  private profileUrl = 'https://localhost:7188/api/Auth/GetLoggedInUser';
 
   constructor(
     private fb: FormBuilder,
@@ -63,21 +64,83 @@ export class Login {
 
       next: (response) => {
 
-        this.isLoading = false;
-
-        if (response.success) {
-
-          // Store login details
-          sessionStorage.setItem('token', response.token);
-          sessionStorage.setItem('userId', response.userId.toString());
-          sessionStorage.setItem('emailAddress', response.emailAddress);
-
-          // Navigate to dashboard
-          this.router.navigate(['/dashboard/home']);
-
-        } else {
+        if (!response.success) {
+          this.isLoading = false;
           alert(response.message || 'Login failed.');
+          return;
         }
+
+        // Store login details
+        sessionStorage.setItem('token', response.token);
+        sessionStorage.setItem('userId', response.userId.toString());
+        sessionStorage.setItem('emailAddress', response.emailAddress);
+
+        // Get logged-in user details using JWT
+        const headers = new HttpHeaders({
+          Authorization: `Bearer ${response.token}`
+        });
+
+        this.http.get<any>(this.profileUrl, { headers }).subscribe({
+
+          next: (profileResponse) => {
+
+            const user = profileResponse.data ?? profileResponse;
+
+            if (profileResponse.success !== true) {
+              this.isLoading = false;
+              alert('Unable to retrieve user details.');
+              return;
+            }
+
+            // Store database user details
+            const role = user.isAdmin === true ? 'Admin' : 'User';
+
+            sessionStorage.setItem('userRole', role);
+            sessionStorage.setItem(
+              'userName',
+              user.fullName || user.firstName || ''
+            );
+
+            this.isLoading = false;
+
+            console.log('Logged-in User:', user);
+            console.log('User ID:', user.userId);
+            console.log('User Role:', role);
+            console.log('Designation:', user.designation);
+
+            // Role-based navigation
+            if (user.isAdmin === true) {
+
+              this.router.navigate([
+                '/dashboard/home'
+              ]);
+
+            } else {
+
+              this.router.navigate([
+                '/dashboard/change-request/my-assigned-tasks'
+              ]);
+
+            }
+
+          },
+
+          error: (error) => {
+
+            this.isLoading = false;
+
+            console.error('Get Logged In User Error:', error);
+
+            // Clear invalid login session
+            sessionStorage.clear();
+
+            alert(
+              'Login successful, but unable to retrieve user details.'
+            );
+
+          }
+
+        });
 
       },
 

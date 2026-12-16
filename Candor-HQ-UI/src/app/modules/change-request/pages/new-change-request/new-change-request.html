@@ -56,27 +56,49 @@
         </div>
 
         <!-- CHANGE OWNER -->
-        <div class="form-group">
-          <label>Change Owner <span class="required">*</span></label>
-          <input
-            type="number"
-            name="crowner"
-            placeholder="Enter change owner ID"
-            [(ngModel)]="changeRequestForm.crowner"
-            required
-          />
-        </div>
+<!-- CHANGE OWNER -->
+<div class="form-group">
+  <label>Change Owner <span class="required">*</span></label>
+
+  <select
+    name="crowner"
+    [(ngModel)]="changeRequestForm.crowner"
+    required
+  >
+    <option [ngValue]="null">
+      {{ isLoadingUsers ? 'Loading users...' : 'Select Change Owner' }}
+    </option>
+
+    <option
+      *ngFor="let user of userOptions"
+      [ngValue]="user.userId"
+    >
+      {{ user.firstName }} {{ user.lastName }}
+      ({{ user.userId }})
+    </option>
+  </select>
+</div>
 
         <!-- INITIATOR -->
-        <div class="form-group">
-          <label>Initiator</label>
-          <input
-            type="number"
-            name="crinitiatedFor"
-            placeholder="Enter initiator ID"
-            [(ngModel)]="changeRequestForm.crinitiatedFor"
-          />
-        </div>
+<!-- INITIATOR -->
+<div class="form-group">
+  <label>Initiator</label>
+
+  <select
+    name="crinitiatedFor"
+    [(ngModel)]="changeRequestForm.crinitiatedFor"
+  >
+    <option [ngValue]="null">Select Initiator</option>
+
+    <option
+      *ngFor="let user of userOptions"
+      [ngValue]="user.userId"
+    >
+      {{ user.firstName }} {{ user.lastName }}
+      ({{ user.userId }})
+    </option>
+  </select>
+</div>
 
         <!-- SUPPORT -->
         <div class="form-group">
@@ -133,16 +155,17 @@
         </div>
 
         <!-- REQUESTOR -->
-        <div class="form-group">
-          <label>Change Request By</label>
-          <input
-            type="number"
-            name="crrequestedBy"
-            placeholder="Enter requester ID"
-            [(ngModel)]="changeRequestForm.crrequestedBy"
-          />
-        </div>
+<!-- CHANGE REQUEST BY -->
+<div class="form-group">
+  <label>Change Request By</label>
 
+  <input
+    type="number"
+    name="crrequestedBy"
+    [(ngModel)]="changeRequestForm.crrequestedBy"
+    readonly
+  />
+</div>
         <!-- CLASSIFICATION -->
         <div class="form-group">
           <label>Classification <span class="required">*</span></label>

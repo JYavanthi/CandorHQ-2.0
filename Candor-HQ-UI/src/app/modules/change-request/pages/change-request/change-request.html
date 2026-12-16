@@ -317,6 +317,15 @@
             Execute
           </button>
 
+          <!-- RELEASE -->
+          <button
+            *ngIf="isImplemented(item)"
+            type="button"
+            class="nav-button release-button"
+            (click)="openRelease(item)">
+            Release
+          </button>
+
         </div>
 
       </div>

@@ -150,25 +150,37 @@
   </section>
 
   <!-- APPROVAL TABS -->
-  <section class="approval-tabs">
+<!-- APPROVAL TABS -->
+<section class="approval-tabs">
 
-    <button type="button" class="approval-tab">
-      RFC
-    </button>
+  <button
+    type="button"
+    class="approval-tab"
+    (click)="goToTab('RFC')">
+    RFC
+  </button>
 
-    <button type="button" class="approval-tab active">
-      APPROVAL
-    </button>
+  <button
+    type="button"
+    class="approval-tab active">
+    APPROVAL
+  </button>
 
-    <button type="button" class="approval-tab">
-      EXECUTE
-    </button>
+  <button
+    type="button"
+    class="approval-tab"
+    (click)="goToTab('EXECUTE')">
+    EXECUTE
+  </button>
 
-    <button type="button" class="approval-tab">
-      HISTORY
-    </button>
+  <button
+    type="button"
+    class="approval-tab"
+    (click)="goToTab('HISTORY')">
+    HISTORY
+  </button>
 
-  </section>
+</section>
 
   <!-- APPROVAL RECORDS -->
   <section class="history-card">

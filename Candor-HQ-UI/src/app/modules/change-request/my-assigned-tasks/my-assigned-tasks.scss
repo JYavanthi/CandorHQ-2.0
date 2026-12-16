@@ -1,0 +1,268 @@
+
+.assigned-tasks-page {
+  width: 100%;
+  min-height: 100%;
+  padding: 24px;
+  background: #f8fafc;
+  box-sizing: border-box;
+  color: #1e293b;
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+
+    h2 {
+      margin: 0 0 6px;
+      font-size: 23px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    p {
+      margin: 0;
+      font-size: 13px;
+      color: #64748b;
+    }
+  }
+
+  .refresh-btn {
+    padding: 10px 18px;
+    border: 1px solid #dbe3ed;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.2s ease;
+
+    &:hover:not(:disabled) {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+
+  .error-message {
+    margin-bottom: 18px;
+    padding: 12px 16px;
+    border: 1px solid #fecaca;
+    border-radius: 7px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 13px;
+  }
+
+  .loading-container {
+    padding: 50px 20px;
+    text-align: center;
+    color: #64748b;
+    font-size: 14px;
+  }
+
+  .table-container {
+    width: 100%;
+    overflow-x: auto;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+
+  table {
+    width: 100%;
+    min-width: 1150px;
+    border-collapse: collapse;
+    text-align: left;
+
+    thead {
+      background: #f1f5f9;
+
+      th {
+        padding: 15px 13px;
+        border-bottom: 1px solid #e2e8f0;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+    }
+
+    tbody {
+      tr {
+        transition: background 0.2s ease;
+
+        &:hover {
+          background: #f8fafc;
+        }
+
+        &:not(:last-child) {
+          border-bottom: 1px solid #edf0f4;
+        }
+      }
+
+      td {
+        padding: 15px 13px;
+        color: #475569;
+        font-size: 12px;
+        vertical-align: middle;
+      }
+    }
+  }
+
+  .task-name {
+    color: #1e293b;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .description-cell {
+    max-width: 220px;
+    line-height: 1.5;
+  }
+
+  .status-badge,
+  .pick-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .status-badge {
+    &.pending {
+      background: #fff7ed;
+      color: #c2410c;
+    }
+
+    &.in-progress {
+      background: #eff6ff;
+      color: #2563eb;
+    }
+
+    &.completed {
+      background: #ecfdf5;
+      color: #047857;
+    }
+
+    &.default {
+      background: #f1f5f9;
+      color: #64748b;
+    }
+  }
+
+  .pick-badge {
+    &.picked {
+      background: #ecfdf5;
+      color: #047857;
+    }
+
+    &.not-picked {
+      background: #f1f5f9;
+      color: #64748b;
+    }
+  }
+
+  .action-buttons {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+  }
+
+  .action-btn {
+    padding: 7px 12px;
+    border: none;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+
+    &:hover {
+      transform: translateY(-1px);
+    }
+  }
+
+  .pick-btn {
+    background: #eff6ff;
+    color: #2563eb;
+
+    &:hover {
+      background: #dbeafe;
+    }
+  }
+
+  .start-btn {
+    background: #eef2ff;
+    color: #4338ca;
+
+    &:hover {
+      background: #e0e7ff;
+    }
+  }
+
+  .complete-btn {
+    background: #ecfdf5;
+    color: #047857;
+
+    &:hover {
+      background: #d1fae5;
+    }
+  }
+
+  .completed-text {
+    color: #047857;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .empty-state {
+    padding: 65px 20px;
+    text-align: center;
+
+    h3 {
+      margin: 0 0 8px;
+      color: #334155;
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    p {
+      margin: 0;
+      color: #94a3b8;
+      font-size: 13px;
+    }
+  }
+}
+
+// RESPONSIVE DESIGN
+@media (max-width: 768px) {
+  .assigned-tasks-page {
+    padding: 15px;
+
+    .page-header {
+      align-items: flex-start;
+      flex-direction: column;
+
+      h2 {
+        font-size: 20px;
+      }
+
+      .refresh-btn {
+        width: 100%;
+      }
+    }
+  }
+}

@@ -1,5 +1,7 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace CandorHQ.Modules;
 
@@ -56,4 +58,8 @@ public partial class CrexecutionPlan
     public DateTime? ModifiedDt { get; set; }
 
     public virtual ChangeRequest Itcr { get; set; } = null!;
+
+    // Requestor email notification (not stored in database)
+    [NotMapped]
+    public bool NotifyRequestor { get; set; }
 }

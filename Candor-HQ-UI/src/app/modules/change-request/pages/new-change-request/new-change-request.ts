@@ -29,7 +29,8 @@ export class NewChangeRequest implements OnInit, OnDestroy {
   isSaving = false;
   isEditMode = false;
   isLoadingRequest = false;
-
+userOptions: any[] = [];
+isLoadingUsers = false;
   isLoadingLandscapes = false;
   isLoadingCategories = false;
   isLoadingSubCategories = false;
@@ -73,7 +74,7 @@ ngOnInit(): void {
   this.loadPlants();
   this.loadClassifications();
   this.loadSystemLandscapes();
-
+this.loadActiveUsers();
   // Check the current URL immediately.
   this.checkCurrentRoute();
 
@@ -87,6 +88,11 @@ ngOnInit(): void {
       this.checkCurrentRoute();
 
     });
+
+    const loggedInUserId = Number(sessionStorage.getItem('userId'));
+
+this.changeRequestForm.crrequestedBy =
+  loggedInUserId > 0 ? loggedInUserId : null;
 
 }
 
@@ -1021,6 +1027,25 @@ const payload = {
     });
   }
 
+  loadActiveUsers(): void {
+  this.isLoadingUsers = true;
+
+  this.httpService.httpGet(
+    '/api/Registration/GetActiveUsers'
+  ).subscribe({
+    next: (response: any) => {
+      this.userOptions = this.getRecords(response);
+      this.isLoadingUsers = false;
+      this.cdr.markForCheck();
+    },
+    error: (error: any) => {
+      console.error('Active users loading error:', error);
+      this.isLoadingUsers = false;
+      this.errorMessage = 'Unable to load registered users.';
+      this.cdr.markForCheck();
+    }
+  });
+}
   // ==========================================
   // RESET FORM
   // ==========================================

@@ -1,5 +1,7 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
 namespace CandorHQ.Modules;
 
@@ -33,5 +35,6 @@ public partial class Crrelease
 
     public DateTime? ModifiedDt { get; set; }
 
+    [ValidateNever]
     public virtual ChangeRequest Itcr { get; set; } = null!;
 }

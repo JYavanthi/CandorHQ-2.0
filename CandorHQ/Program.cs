@@ -1,19 +1,35 @@
 
+
+
+
 using CandorHQ.Data;
 using CandorHQ.Repositories;
-using Microsoft.EntityFrameworkCore;
+using CandorHQ.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Controllers
+// SMTP Configuration
+builder.Services.Configure<SmtpSettings>(
+    builder.Configuration.GetSection("SmtpSettings"));
+
+// Register Email Service
+builder.Services.AddScoped<EmailService>();
+// ==========================================
+// CONTROLLERS
+// ==========================================
+
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 
-// CORS configuration for Angular frontend
+// ==========================================
+// CORS CONFIGURATION
+// ==========================================
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAngular", policy =>
@@ -25,7 +41,10 @@ builder.Services.AddCors(options =>
     });
 });
 
-// Swagger configuration with JWT Bearer token
+// ==========================================
+// SWAGGER CONFIGURATION WITH JWT
+// ==========================================
+
 builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new OpenApiInfo
@@ -60,7 +79,10 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
-// Database configuration
+// ==========================================
+// DATABASE CONFIGURATION
+// ==========================================
+
 var connectionString = builder.Configuration
     .GetConnectionString("DefaultConnection");
 
@@ -73,7 +95,10 @@ if (string.IsNullOrWhiteSpace(connectionString))
 builder.Services.AddDbContext<CandorHqDbContext>(options =>
     options.UseSqlServer(connectionString));
 
-// Automatic Repository registration
+// ==========================================
+// AUTOMATIC REPOSITORY REGISTRATION
+// ==========================================
+
 builder.Services.Scan(scan => scan
     .FromAssemblyOf<RegistrationRepository>()
     .AddClasses(classes => classes.Where(type =>
@@ -81,7 +106,10 @@ builder.Services.Scan(scan => scan
     .AsImplementedInterfaces()
     .WithScopedLifetime());
 
-// Automatic Service registration
+// ==========================================
+// AUTOMATIC SERVICE REGISTRATION
+// ==========================================
+
 builder.Services.Scan(scan => scan
     .FromAssemblyOf<RegistrationRepository>()
     .AddClasses(classes => classes.Where(type =>
@@ -89,7 +117,10 @@ builder.Services.Scan(scan => scan
     .AsImplementedInterfaces()
     .WithScopedLifetime());
 
-// JWT configuration
+// ==========================================
+// JWT CONFIGURATION
+// ==========================================
+
 var jwtKey = builder.Configuration["Jwt:Key"]
     ?? throw new InvalidOperationException(
         "JWT Key is missing in appsettings.json");
@@ -107,6 +138,9 @@ builder.Services.AddAuthentication(options =>
 })
 .AddJwtBearer(options =>
 {
+    // Preserve the original JWT claim names.
+    options.MapInboundClaims = false;
+
     options.TokenValidationParameters = new TokenValidationParameters
     {
         ValidateIssuer = true,
@@ -124,15 +158,22 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
-// Authorization
+// ==========================================
+// AUTHORIZATION
+// ==========================================
+
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
-// Swagger
+// ==========================================
+// SWAGGER
+// ==========================================
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
+
     app.UseSwaggerUI(options =>
     {
         options.SwaggerEndpoint(
@@ -143,15 +184,22 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-// Middleware
+// ==========================================
+// MIDDLEWARE
+// ==========================================
+
 app.UseHttpsRedirection();
 
 app.UseCors("AllowAngular");
 
 app.UseAuthentication();
+
 app.UseAuthorization();
 
-// Map API controllers
+// ==========================================
+// MAP CONTROLLERS
+// ==========================================
+
 app.MapControllers();
 
 app.Run();

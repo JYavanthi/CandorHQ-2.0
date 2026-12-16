@@ -57,12 +57,18 @@ namespace CandorHQ.Controllers
         // GET LOGGED-IN USER
         // ==========================================
 
-        [AllowAnonymous]
+
+        // ==========================================
+        // GET LOGGED-IN USER
+        // ==========================================
+
+        [Authorize]
         [HttpGet("GetLoggedInUser")]
         public async Task<IActionResult> GetLoggedInUser()
         {
             var userIdClaim =
-                User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                User.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                ?? User.FindFirst("UserId")?.Value;
 
             if (!int.TryParse(userIdClaim, out int userId))
             {
@@ -84,6 +90,14 @@ namespace CandorHQ.Controllers
                 });
             }
 
+            var fullName = string.Join(" ",
+                new[]
+                {
+            user.FirstName,
+            user.MiddleName,
+            user.LastName
+                }.Where(x => !string.IsNullOrWhiteSpace(x)));
+
             return Ok(new
             {
                 success = true,
@@ -93,22 +107,20 @@ namespace CandorHQ.Controllers
                     firstName = user.FirstName,
                     middleName = user.MiddleName,
                     lastName = user.LastName,
-
-                    fullName = string.Join(" ",
-                        new[] {
-                            user.FirstName,
-                            user.MiddleName,
-                            user.LastName
-                        }.Where(x => !string.IsNullOrWhiteSpace(x))),
-
+                    fullName = fullName,
                     emailAddress = user.EmailAddress,
                     phoneNumber = user.PhoneNumber,
                     empId = user.EmpId,
-                    designation = user.Designation
+                    designation = user.Designation,
+
+                    // Actual Admin status from database
+                    isAdmin = user.IsAdmin,
+
+                    // Role derived from database Admin status
+                    role = user.IsAdmin ? "Admin" : "User"
                 }
             });
         }
-
         // ==========================================
         // GET ALL ACTIVE REGISTERED USERS
         // ==========================================

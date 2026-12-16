@@ -1,0 +1,261 @@
+
+<div class="release-page">
+
+  <!-- PAGE HEADER -->
+  <div class="release-page-header">
+
+    <div class="release-title">
+      <div class="release-icon">
+        <i class="fa fa-rocket"></i>
+      </div>
+
+      <div>
+        <h1>Change Request Release</h1>
+        <p>Manage releases for the selected Change Request.</p>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      class="back-button"
+      (click)="goBack()">
+      Back to Change Requests
+    </button>
+
+  </div>
+
+  <!-- RFC INFORMATION -->
+  <div class="release-rfc-card">
+
+    <div>
+      <label>Change Request ID</label>
+      <h2>RFC-{{ changeRequestId }}</h2>
+    </div>
+
+    <div>
+      <label>Release Records</label>
+      <h2>{{ releases.length }}</h2>
+    </div>
+
+  </div>
+
+  <!-- CREATE RELEASE -->
+  <div class="release-form-card">
+
+    <div class="section-heading">
+      <h2>Create Release</h2>
+      <p>Enter the release information below.</p>
+    </div>
+
+    <div class="release-form-grid">
+
+      <!-- SYSTEM LANDSCAPE -->
+      <div class="form-group">
+
+        <label for="sysLandscape">
+          System Landscape <span>*</span>
+        </label>
+
+        <select
+          id="sysLandscape"
+          name="sysLandscape"
+          [(ngModel)]="releaseForm.sysLandscape"
+          [disabled]="isLandscapeLoading">
+
+          <option [ngValue]="null">
+            {{ isLandscapeLoading
+              ? 'Loading System Landscapes...'
+              : 'Select System Landscape' }}
+          </option>
+
+          <option
+            *ngFor="let landscape of systemLandscapes"
+            [ngValue]="landscape.sysLandscapeId">
+
+            {{ landscape.sysLandscapeName }}
+
+          </option>
+
+        </select>
+
+      </div>
+
+      <!-- RELEASE DATE -->
+      <div class="form-group">
+
+        <label for="releaseDt">Release Date</label>
+
+        <input
+          type="date"
+          id="releaseDt"
+          name="releaseDt"
+          [(ngModel)]="releaseForm.releaseDt">
+
+      </div>
+
+      <!-- RELEASE COMMENTS -->
+      <div class="form-group full-width">
+
+        <label for="releaseComments">
+          Release Comments <span>*</span>
+        </label>
+
+        <textarea
+          id="releaseComments"
+          name="releaseComments"
+          rows="4"
+          [(ngModel)]="releaseForm.releaseComments"
+          placeholder="Enter release comments...">
+        </textarea>
+
+      </div>
+
+    </div>
+
+    <!-- ERROR MESSAGE -->
+    <div class="message error-message" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <!-- SUCCESS MESSAGE -->
+    <div class="message success-message" *ngIf="successMessage">
+      {{ successMessage }}
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="form-actions">
+
+      <button
+        type="button"
+        class="clear-button"
+        [disabled]="isSaving"
+        (click)="releaseForm = {
+          sysLandscape: null,
+          releaseComments: '',
+          releaseDt: ''
+        }">
+        Clear
+      </button>
+
+      <button
+        type="button"
+        class="save-button"
+        [disabled]="isSaving || isLandscapeLoading"
+        (click)="saveRelease()">
+
+        {{ isSaving ? 'Saving...' : 'Create Release' }}
+
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- EXISTING RELEASES -->
+  <div class="release-list-card">
+
+    <div class="section-heading">
+      <h2>Existing Releases</h2>
+      <p>Release records associated with RFC-{{ changeRequestId }}.</p>
+    </div>
+
+    <div class="table-loading" *ngIf="isLoading">
+      Loading release records...
+    </div>
+
+    <div
+      class="empty-release"
+      *ngIf="!isLoading && releases.length === 0">
+
+      No release records found for this Change Request.
+
+    </div>
+
+    <div
+      class="release-table-wrapper"
+      *ngIf="!isLoading && releases.length > 0">
+
+      <table class="release-table">
+
+        <thead>
+          <tr>
+            <th>Release ID</th>
+            <th>System Landscape</th>
+            <th>Release Comments</th>
+            <th>Assigned To</th>
+            <th>Release Date</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let release of releases">
+
+            <td>
+              #{{ release.crreleaseId }}
+            </td>
+
+            <td>
+              {{ getLandscapeName(release.sysLandscape) }}
+            </td>
+
+            <td class="comments-cell">
+              {{ release.releaseComments || '-' }}
+            </td>
+
+            <td>
+              {{ release.assignedTo || '-' }}
+            </td>
+
+            <td>
+              {{ release.releaseDt
+                ? (release.releaseDt | date:'dd MMM yyyy')
+                : '-' }}
+            </td>
+
+            <td>
+              <span
+                class="status-badge"
+                [ngClass]="{
+                  'pending-status': isPending(release),
+                  'approved-status': release.status?.toLowerCase() === 'approved'
+                }">
+                {{ release.status || 'Pending' }}
+              </span>
+            </td>
+
+            <td class="release-action-cell">
+
+<button
+  *ngIf="isPending(release)"
+  type="button"
+  class="approve-button"
+  [disabled]="approvingReleaseId !== null"
+  (click)="approveRelease(release)">
+
+  {{ approvingReleaseId === release.crreleaseId
+    ? 'Approving...'
+    : 'Approve' }}
+
+</button>
+              <span
+                *ngIf="!isPending(release)"
+                class="completed-action">
+                -
+              </span>
+
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+</div>

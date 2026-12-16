@@ -613,7 +613,15 @@
 /* =====================================================
    RESPONSIVE - TABLET
 ===================================================== */
+.release-button {
+  border-color: #e6b77c;
+  background: #fff5e9;
+  color: #a96b27;
 
+  &:hover {
+    background: #ffecd5;
+  }
+}
 @media (max-width: 1000px) {
 
   .change-request-page {

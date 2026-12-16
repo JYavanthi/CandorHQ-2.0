@@ -364,6 +364,35 @@ saveApproval(status: 'Approved' | 'Rejected'): void {
     this.router.navigate(['/dashboard/change-request']);
   }
 
+  // NAVIGATE BETWEEN CHANGE REQUEST TABS
+goToTab(tab: string): void {
+
+  if (tab === 'RFC') {
+    this.router.navigate(['/dashboard/change-request']);
+  }
+
+  else if (tab === 'APPROVAL') {
+    this.router.navigate(
+      ['/dashboard/change-request/approve'],
+      { queryParams: { id: this.changeRequestId } }
+    );
+  }
+
+  else if (tab === 'EXECUTE') {
+    this.router.navigate(
+      ['/dashboard/change-request/execute'],
+      { queryParams: { id: this.changeRequestId } }
+    );
+  }
+
+  else if (tab === 'HISTORY') {
+    this.router.navigate(
+      ['/dashboard/change-request/execute'],
+      { queryParams: { id: this.changeRequestId, tab: 'HISTORY' } }
+    );
+  }
+
+}
 
   // ==========================================
   // SELECT ATTACHMENT

@@ -2,6 +2,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { HttpServiceService } from '../../../../../shared/services/http-service';
+import { forkJoin } from 'rxjs';
 
 @Component({
   selector: 'app-execute-change-request',
@@ -13,13 +14,23 @@ export class ExecuteChangeRequest implements OnInit {
 
   isLoading = false;
   isSaving = false;
-
+isApplyingTemplate = false;
+appliedTemplateIds: number[] = [];
   successMessage = '';
   errorMessage = '';
 
   changeRequestId = 0;
   selectedTask: any = null;
+changeRequestDetails: any = null;
+templates: any[] = [];
+selectedTemplateId: string = '';
+templateDetails: any[] = [];
+  activeTab: string = 'EXECUTE';
 
+setActiveTab(tab: string): void {
+  this.activeTab = tab;
+  this.cdr.markForCheck();
+}
   // SYSTEM LANDSCAPE MASTER DATA
   systemLandscapes: any[] = [];
 // REGISTERED APPLICATION USERS
@@ -81,33 +92,51 @@ employees: any[] = [];
     private cdr: ChangeDetectorRef
   ) {}
 
-  ngOnInit(): void {
+ngOnInit(): void {
 
-    // LOAD SYSTEM LANDSCAPE MASTER DATA
-    this.loadSystemLandscapes();
+  // LOAD SYSTEM LANDSCAPE MASTER DATA
+  this.loadSystemLandscapes();
 
-    // LOAD ACTIVE REGISTERED USERS
-    this.loadActiveUsers();
-this.loadEmployees();
-    // READ CHANGE REQUEST ID FROM QUERY PARAMETER
-    this.route.queryParamMap.subscribe(params => {
+  // LOAD ACTIVE REGISTERED USERS
+  this.loadActiveUsers();
 
-      const id = Number(params.get('id'));
+  // LOAD EMPLOYEES FOR OLD HISTORY RECORDS
+  this.loadEmployees();
 
-      if (!id || id <= 0) {
-        this.errorMessage =
-          'Change Request ID is missing. Please select a Change Request first.';
+  // READ CHANGE REQUEST ID FROM QUERY PARAMETER
+  this.route.queryParamMap.subscribe(params => {
 
-        this.cdr.markForCheck();
-        return;
-      }
+    // READ ACTIVE TAB
+    const tab = params.get('tab');
 
-      this.changeRequestId = id;
+    this.activeTab = tab === 'HISTORY'
+      ? 'HISTORY'
+      : 'EXECUTE';
 
-      this.loadExecutionPlans();
-      this.loadExecutionPlanHistory();
-    });
-  }
+    // READ CHANGE REQUEST ID
+    const id = Number(params.get('id'));
+
+    if (!id || id <= 0) {
+      this.errorMessage =
+        'Change Request ID is missing. Please select a Change Request first.';
+
+      this.cdr.markForCheck();
+      return;
+    }
+
+    this.changeRequestId = id;
+
+    // LOAD CURRENT CHANGE REQUEST DETAILS
+    this.loadChangeRequestDetails();
+
+    // LOAD EXECUTION DATA
+    this.loadExecutionPlans();
+    this.loadExecutionPlanHistory();
+
+    this.cdr.markForCheck();
+
+  });
+}
 
   // LOAD SYSTEM LANDSCAPE DROPDOWN
   loadSystemLandscapes(): void {
@@ -246,11 +275,204 @@ getEmployeeName(userId: number | null | undefined): string {
   return this.getUserName(userId);
 }
 
+// LOAD CURRENT CHANGE REQUEST DETAILS
+loadChangeRequestDetails(): void {
+  this.httpService
+    .httpGet(`/api/ChangeRequest/${this.changeRequestId}`)
+    .subscribe({
+      next: (response: any) => {
+        this.changeRequestDetails = response;
+
+        const supportId = Number(response.supportId);
+        const categoryId = Number(response.categoryId);
+        const categoryTypId = Number(response.categoryTypeId);
+
+        if (supportId && categoryId && categoryTypId) {
+          this.loadTemplates(supportId, categoryId, categoryTypId);
+        } else {
+          this.errorMessage =
+            'Support, Category or Category Type is missing.';
+        }
+
+        this.cdr.markForCheck();
+      },
+      error: (error: any) => {
+        console.error('Load Change Request details error:', error);
+        this.errorMessage = 'Unable to load Change Request details.';
+        this.cdr.markForCheck();
+      }
+    });
+}
+
+// LOAD ACTIVE TASK TEMPLATES
+loadTemplates(
+  supportId: number,
+  categoryId: number,
+  categoryTypId: number
+): void {
+  this.httpService
+    .httpGet(
+      `/api/ChangeRequest/templates?supportId=${supportId}&categoryId=${categoryId}&categoryTypId=${categoryTypId}`
+    )
+    .subscribe({
+      next: (response: any) => {
+        this.templates = Array.isArray(response) ? response : [];
+        this.cdr.markForCheck();
+      },
+      error: (error: any) => {
+        console.error('Load templates error:', error);
+        this.templates = [];
+        this.cdr.markForCheck();
+      }
+    });
+}
+
+// LOAD SELECTED TEMPLATE DETAILS
+// LOAD AND SAVE ALL SELECTED TEMPLATE TASKS
+onTemplateChange(): void {
+
+  this.templateDetails = [];
+  this.errorMessage = '';
+  this.successMessage = '';
+
+  if (!this.selectedTemplateId) {
+    return;
+  }
+
+  const templateId = Number(this.selectedTemplateId);
+
+  if (this.appliedTemplateIds.includes(templateId)) {
+    this.errorMessage = 'This template has already been applied.';
+    return;
+  }
+
+  if (this.isApplyingTemplate) {
+    return;
+  }
+
+  this.isApplyingTemplate = true;
+
+  this.httpService
+    .httpGet(`/api/ChangeRequest/templates/${templateId}/details`)
+    .subscribe({
+
+      next: (response: any) => {
+
+        this.templateDetails = Array.isArray(response)
+          ? response
+          : [];
+
+        if (this.templateDetails.length === 0) {
+          this.isApplyingTemplate = false;
+          this.errorMessage = 'No active tasks found in this template.';
+          this.cdr.markForCheck();
+          return;
+        }
+
+        const requests = this.templateDetails.map((detail: any) => {
+
+          const payload = {
+            itcrid: this.changeRequestId,
+            sysLandscape: detail.sysLandscapeId,
+
+            executionStepName: detail.taskName || '',
+            executionStepDesc: detail.taskDesc || '',
+
+            assignedTo: null,
+            startDt: null,
+            endDt: null,
+
+            status: 'Pending',
+
+            forwardStatus: 'Not Forwarded',
+            forwardedTo: null,
+            forwardedDt: null,
+            reasonForwarded: null,
+
+            pickedStatus: 'Not Picked',
+            pickedDt: null,
+
+            actualStartDt: null,
+            actualEndDt: null,
+
+            remarks: null
+          };
+
+          return this.httpService.httpPost(
+            '/api/ChangeRequest/execution-plan',
+            payload
+          );
+
+        });
+
+        forkJoin(requests).subscribe({
+
+          next: () => {
+
+            this.isApplyingTemplate = false;
+            this.appliedTemplateIds.push(templateId);
+
+            this.successMessage =
+              `${this.templateDetails.length} tasks added successfully.`;
+
+            this.clearFormValues();
+
+            this.loadExecutionPlans();
+
+            this.cdr.markForCheck();
+          },
+
+          error: (error: any) => {
+
+            console.error('Save template tasks error:', error);
+
+            this.isApplyingTemplate = false;
+
+            this.errorMessage =
+              'Unable to save all template tasks. Please check the saved tasks before retrying.';
+
+            this.cdr.markForCheck();
+          }
+
+        });
+
+      },
+
+      error: (error: any) => {
+
+        console.error('Load template details error:', error);
+
+        this.isApplyingTemplate = false;
+        this.errorMessage = 'Unable to load template details.';
+
+        this.cdr.markForCheck();
+      }
+
+    });
+}
   // BACK TO CHANGE REQUEST DASHBOARD
   goBack(): void {
     this.router.navigate(['/dashboard/change-request']);
   }
 
+  // NAVIGATE BETWEEN CHANGE REQUEST TABS
+goToTab(tab: string): void {
+
+  if (tab === 'RFC') {
+    this.router.navigate(
+      ['/dashboard/change-request'],
+      { queryParams: { id: this.changeRequestId } }
+    );
+  }
+
+  else if (tab === 'APPROVAL') {
+    this.router.navigate(
+      ['/dashboard/change-request/approve'],
+      { queryParams: { id: this.changeRequestId } }
+    );
+  }
+
+}
   // LOAD EXECUTION PLANS
   loadExecutionPlans(): void {
 
@@ -445,34 +667,42 @@ getEmployeeName(userId: number | null | undefined): string {
       return;
     }
 
-    const payload: any = {
 
-      itcrid: this.changeRequestId,
-      sysLandscape: sysLandscape,
+const payload: any = {
 
-      executionStepName: this.taskForm.executionStepName.trim(),
-      executionStepDesc: this.taskForm.executionStepDescription || '',
+  itcrid: this.changeRequestId,
+  sysLandscape: sysLandscape,
 
-      assignedTo: assignedTo,
+  executionStepName: this.taskForm.executionStepName.trim(),
+  executionStepDesc: this.taskForm.executionStepDescription || '',
 
-      startDt: this.toApiDate(this.taskForm.plannedStartDate),
-      endDt: this.toApiDate(this.taskForm.plannedEndDate),
+  assignedTo: assignedTo,
 
-      status: this.taskForm.status,
+  startDt: this.toApiDate(this.taskForm.plannedStartDate),
+  endDt: this.toApiDate(this.taskForm.plannedEndDate),
 
-      forwardStatus: this.taskForm.forwardStatus,
-      forwardedTo: forwardedTo,
-      forwardedDt: this.toApiDate(this.taskForm.forwardedDate),
-      reasonForwarded: this.taskForm.forwardingReason || null,
+  status: this.taskForm.status,
 
-      pickedStatus: this.taskForm.pickedStatus,
-      pickedDt: this.toApiDate(this.taskForm.pickedDate),
+  // FORWARDING DETAILS
+  forwardStatus: this.taskForm.forwardStatus,
+  forwardedTo: forwardedTo,
+  forwardedDt: this.toApiDate(this.taskForm.forwardedDate),
+  reasonForwarded: this.taskForm.forwardingReason || null,
 
-      actualStartDt: this.toApiDate(this.taskForm.actualStartDate),
-      actualEndDt: this.toApiDate(this.taskForm.actualEndDate),
+  // PICKED DETAILS
+  pickedStatus: this.taskForm.pickedStatus,
+  pickedDt: this.toApiDate(this.taskForm.pickedDate),
 
-      remarks: this.taskForm.remarks || null
-    };
+  // ACTUAL EXECUTION DETAILS
+  actualStartDt: this.toApiDate(this.taskForm.actualStartDate),
+  actualEndDt: this.toApiDate(this.taskForm.actualEndDate),
+
+  remarks: this.taskForm.remarks || null,
+
+  // REQUESTOR EMAIL NOTIFICATION
+  notifyRequestor: this.taskForm.notifyRequestor === true
+};
+
 
     this.isSaving = true;
 
@@ -589,19 +819,41 @@ getEmployeeName(userId: number | null | undefined): string {
   }
 
   // GET CURRENT TASK STATUS FOR HISTORY
-  getCurrentTaskStatus(taskId: number | null | undefined): string {
 
-    if (!taskId) {
-      return '-';
-    }
+getHistoryCurrentStatus(history: any, index: number): string {
 
-    const currentTask = this.implementationTasks.find(
-      task => task.itcrexecId === taskId
-    );
+  const taskId = Number(history.itcrexecId);
 
-    return currentTask?.status || '-';
+  if (!taskId) {
+    return '-';
   }
 
+  // Find the next newer history record for the same task.
+  const newerHistory = this.executionPlanHistory
+    .slice(0, index)
+    .find(item => Number(item.itcrexecId) === taskId);
+
+  if (newerHistory) {
+    return newerHistory.status || '-';
+  }
+
+  // For the newest history record, get the current task status.
+  return this.getCurrentTaskStatus(taskId);
+}
+
+// GET CURRENT TASK STATUS
+getCurrentTaskStatus(taskId: number | null | undefined): string {
+
+  if (!taskId) {
+    return '-';
+  }
+
+  const currentTask = this.implementationTasks.find(
+    task => Number(task.itcrexecId) === Number(taskId)
+  );
+
+  return currentTask?.status || '-';
+}
   // CLEAR FORM
   clearForm(): void {
 

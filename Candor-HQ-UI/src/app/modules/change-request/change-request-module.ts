@@ -12,6 +12,8 @@ import { NewChangeRequest } from './pages/new-change-request/new-change-request'
 import { ApproveChangeRequest } from './pages/approve-change-request/approve-change-request';
 import { ExecuteChangeRequest } from './pages/execute-change-request/execute-change-request';
 import { ChangeRequestReports } from './pages/change-request-reports/change-request-reports';
+import { MyAssignedTasks } from './my-assigned-tasks/my-assigned-tasks';
+import { ReleaseChangeRequest } from './pages/release-change-request/release-change-request';
 
 @NgModule({
   declarations: [
@@ -20,7 +22,9 @@ import { ChangeRequestReports } from './pages/change-request-reports/change-requ
     NewChangeRequest,
     ApproveChangeRequest,
     ExecuteChangeRequest,
-    ChangeRequestReports
+    ChangeRequestReports,
+    MyAssignedTasks,
+    ReleaseChangeRequest
   ],
   imports: [
     CommonModule,
