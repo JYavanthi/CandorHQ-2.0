@@ -1,0 +1,266 @@
+
+<div class="new-issue-wrapper">
+
+  <div class="new-issue-header">
+
+    <button class="back-btn" type="button" (click)="goBack()">
+      <i class="fa fa-arrow-left"></i>
+      BACK
+    </button>
+
+    <div>
+      <h1>CREATE NEW ISSUE</h1>
+      <p>Submit a new issue for support</p>
+    </div>
+
+  </div>
+
+  <div class="header-line"></div>
+
+  <div class="new-issue-card">
+
+    <div class="card-heading">
+      <h2>Issue Information</h2>
+      <p>Enter the details below to raise a new issue.</p>
+    </div>
+
+    <div class="error-message" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <div class="loading-message" *ngIf="loading">
+      Loading dropdown data...
+    </div>
+
+    <div class="success-message" *ngIf="successMessage">
+      {{ successMessage }}
+    </div>
+
+    <form #issueForm="ngForm" (ngSubmit)="submitIssue()">
+
+      <div class="form-grid">
+
+        <!-- Requested For -->
+        <div class="form-group">
+          <label>Requested For <span>*</span></label>
+
+          <select
+            name="requestedFor"
+            [(ngModel)]="selectedRequestedFor"
+            (change)="onRequestedForChange($event)"
+            required>
+
+            <option value="">Select Requested For</option>
+            <option value="self">Self</option>
+            <option value="other">Other Employee</option>
+            <option value="guest">Guest</option>
+
+          </select>
+        </div>
+
+        <!-- Employee -->
+        <div class="form-group"
+             *ngIf="selectedRequestedFor === 'other'">
+
+          <label>Select Employee <span>*</span></label>
+
+          <select
+            name="employeeId"
+            [(ngModel)]="selectedEmployeeId"
+            required>
+
+            <option [ngValue]="null">Select Employee</option>
+
+<option *ngFor="let employee of employees"
+        [ngValue]="employee.userId">
+  {{ employee.fullName }}
+</option>
+          </select>
+        </div>
+
+        <!-- Plant -->
+        <div class="form-group">
+          <label>Plant <span>*</span></label>
+
+          <select
+            name="plantId"
+            [(ngModel)]="selectedPlantId"
+            required>
+
+            <option [ngValue]="null">Select Plant</option>
+
+            <option
+              *ngFor="let plant of plants"
+              [ngValue]="plant.plantId">
+
+              {{ plant.name }}
+
+            </option>
+
+          </select>
+        </div>
+
+        <!-- Service Category -->
+        <div class="form-group">
+          <label>Service Category <span>*</span></label>
+
+          <select
+            name="categoryId"
+            [value]="selectedCategoryId ?? ''"
+            (change)="onCategoryChange($event)"
+            required>
+
+            <option value="">Select Category</option>
+
+            <option
+              *ngFor="let category of categories"
+              [value]="category.categoryId">
+
+              {{ category.categoryName }}
+
+            </option>
+
+          </select>
+        </div>
+
+        <!-- Category Type -->
+        <div class="form-group">
+          <label>Category Type <span>*</span></label>
+
+          <select
+            name="categoryTypeId"
+            [(ngModel)]="selectedCategoryTypeId"
+            [disabled]="!selectedCategoryId ||
+                        categoryTypesLoading ||
+                        categoryTypes.length === 0"
+            required>
+
+            <option [ngValue]="null">
+              {{
+                categoryTypesLoading
+                  ? 'Loading Category Types...'
+                  : !selectedCategoryId
+                    ? 'Select Service Category First'
+                    : categoryTypes.length === 0
+                      ? 'No Category Types Available'
+                      : 'Select Category Type'
+              }}
+            </option>
+
+            <option
+              *ngFor="let type of categoryTypes"
+              [ngValue]="type.categoryTypeId">
+
+              {{ type.categoryType }}
+
+            </option>
+
+          </select>
+        </div>
+
+        <!-- Priority -->
+        <div class="form-group">
+          <label>Priority <span>*</span></label>
+
+          <select
+            name="priorityId"
+            [(ngModel)]="selectedPriorityId"
+            required>
+
+            <option [ngValue]="null">Select Priority</option>
+
+            <option
+              *ngFor="let priority of priorities"
+              [ngValue]="priority.priorityId">
+
+              {{ priority.priorityName }}
+
+            </option>
+
+          </select>
+        </div>
+
+        <!-- Source -->
+        <div class="form-group">
+          <label>Source</label>
+
+          <select
+            name="source"
+            [(ngModel)]="source">
+
+            <option value="">Select Source</option>
+            <option value="Web">Web</option>
+            <option value="Email">Email</option>
+            <option value="Phone">Phone</option>
+
+          </select>
+        </div>
+
+        <!-- Short Description -->
+        <div class="form-group full-width">
+          <label>Short Description <span>*</span></label>
+
+          <input
+            type="text"
+            name="shortDescription"
+            [(ngModel)]="shortDescription"
+            placeholder="Enter short issue description"
+            required>
+        </div>
+
+        <!-- Detailed Description -->
+        <div class="form-group full-width">
+          <label>Detailed Description <span>*</span></label>
+
+          <textarea
+            rows="5"
+            name="detailedDescription"
+            [(ngModel)]="detailedDescription"
+            placeholder="Describe your issue in detail"
+            required>
+          </textarea>
+        </div>
+
+        <!-- Attachment -->
+        <div class="form-group full-width">
+          <label>Attachment</label>
+
+          <input
+            type="file"
+            name="attachment"
+            (change)="onFileChange($event)">
+        </div>
+
+      </div>
+
+      <div class="form-actions">
+
+        <button
+          type="button"
+          class="cancel-btn"
+          (click)="cancel()"
+          [disabled]="submitting">
+
+          Cancel
+
+        </button>
+
+        <button
+          type="submit"
+          class="submit-btn"
+          [disabled]="!isFormValid() ||
+                      loading ||
+                      categoryTypesLoading ||
+                      submitting">
+
+          {{ submitting ? 'Submitting...' : 'Submit Issue' }}
+
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>

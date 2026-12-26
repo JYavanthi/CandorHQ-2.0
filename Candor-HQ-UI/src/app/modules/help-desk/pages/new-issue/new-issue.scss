@@ -1,0 +1,186 @@
+
+.new-issue-wrapper {
+  width: 100%;
+  min-height: 100%;
+  padding: 20px 25px;
+  box-sizing: border-box;
+  background: #fff;
+}
+
+.new-issue-header {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  margin-bottom: 20px;
+}
+
+.back-btn {
+  background: #ffc928;
+  color: #222;
+  border: none;
+  border-radius: 15px;
+  padding: 15px 30px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #d6a900;
+}
+
+.back-btn i {
+  margin-right: 8px;
+}
+
+.new-issue-header h1 {
+  margin: 0;
+  color: #414141;
+  font-size: 28px;
+}
+
+.new-issue-header p {
+  margin: 5px 0 0;
+  color: #777;
+  font-size: 14px;
+}
+
+.header-line {
+  height: 4px;
+  background: #9bc8f4;
+  border-radius: 5px;
+  margin-bottom: 25px;
+}
+
+.new-issue-card {
+  border: 1px solid #dfd1c3;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.card-heading {
+  padding: 22px 25px;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.card-heading h2 {
+  margin: 0;
+  color: #168fa0;
+  font-size: 20px;
+}
+
+.card-heading p {
+  margin: 7px 0 0;
+  color: #777;
+  font-size: 14px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 30px;
+  padding: 25px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.form-group label {
+  color: #555;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.form-group label span {
+  color: #d94343;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #d6dce2;
+  border-radius: 8px;
+  outline: none;
+  background: #fff;
+  color: #333;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: #168fa0;
+  box-shadow: 0 0 0 3px rgba(22, 143, 160, 0.1);
+}
+
+.form-group textarea {
+  resize: vertical;
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+  padding: 20px 25px;
+  border-top: 1px solid #e5e5e5;
+}
+
+.cancel-btn,
+.submit-btn {
+  padding: 12px 28px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cancel-btn {
+  background: #fff;
+  border: 1px solid #168fa0;
+  color: #168fa0;
+}
+
+.submit-btn {
+  background: #168fa0;
+  border: 1px solid #168fa0;
+  color: #fff;
+}
+
+.submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  .new-issue-wrapper {
+    padding: 15px;
+  }
+
+  .new-issue-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+
+  .full-width {
+    grid-column: auto;
+  }
+
+  .form-actions {
+    padding: 18px;
+    flex-wrap: wrap;
+  }
+}

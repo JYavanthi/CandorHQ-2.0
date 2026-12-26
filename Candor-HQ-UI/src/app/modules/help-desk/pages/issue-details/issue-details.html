@@ -1,0 +1,312 @@
+
+<div class="issue-details-wrapper">
+
+  <!-- HEADER -->
+  <div class="details-header">
+
+    <button class="back-btn" type="button" (click)="goBack()">
+      <i class="fa fa-arrow-left"></i>
+      BACK
+    </button>
+
+    <div class="details-title">
+      <h1>ISSUE DETAILS</h1>
+      <p>View complete information about this issue</p>
+    </div>
+
+  </div>
+
+  <div class="details-line"></div>
+
+  <!-- LOADING -->
+  <div class="loading-container" *ngIf="loading">
+    <div class="loader"></div>
+    <p>Loading issue details, please wait...</p>
+  </div>
+
+  <!-- ERROR -->
+  <div class="error-container" *ngIf="!loading && errorMessage">
+    <p>{{ errorMessage }}</p>
+
+    <button type="button" (click)="goBack()">
+      Go Back
+    </button>
+  </div>
+
+  <!-- ISSUE DETAILS -->
+  <ng-container *ngIf="!loading && !errorMessage && issue">
+
+    <!-- ISSUE INFORMATION -->
+    <div class="details-card">
+
+      <div class="card-header">
+
+        <div>
+          <h2>Issue Information</h2>
+          <span class="issue-code">
+            {{ getValue(issue.issueCode) }}
+          </span>
+        </div>
+
+        <span class="status-badge"
+              [ngClass]="getStatusClass()">
+          {{ getValue(issue.status) }}
+        </span>
+
+      </div>
+
+      <div class="details-grid">
+
+        <div class="detail-item">
+          <label>Issue ID</label>
+          <p>{{ getValue(issue.issueId) }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Issue Date</label>
+          <p>
+            {{ issue.issueDate
+              ? (issue.issueDate | date:'dd/MMM/yyyy')
+              : '-' }}
+          </p>
+        </div>
+
+        <div class="detail-item">
+          <label>Requested By (Employee ID)</label>
+          <p>{{ getValue(issue.issueRaisedBy) }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Requested For</label>
+          <p>{{ getRequestedFor() }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Category ID</label>
+          <p>{{ getValue(issue.categoryId) }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Category Type ID</label>
+          <p>{{ getValue(issue.categoryTypId) }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Priority ID</label>
+          <p>{{ getValue(issue.priority) }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Source</label>
+          <p>{{ getValue(issue.source) }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Plant ID</label>
+          <p>{{ getValue(issue.plantId) }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Asset ID</label>
+          <p>{{ getValue(issue.assetId) }}</p>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ISSUE DESCRIPTION -->
+    <div class="details-card">
+
+      <div class="card-heading">
+        <h2>Issue Description</h2>
+      </div>
+
+      <div class="description-content">
+
+        <div class="detail-item full-width">
+          <label>Short Description</label>
+          <p>{{ getValue(issue.issueShotDesc) }}</p>
+        </div>
+
+        <div class="detail-item full-width">
+          <label>Detailed Description</label>
+          <p class="description-text">
+            {{ getValue(issue.issueDesc) }}
+          </p>
+        </div>
+
+        <div class="detail-item full-width">
+          <label>Attachment</label>
+          <p>{{ getValue(issue.attachment) }}</p>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- GUEST DETAILS -->
+    <div class="details-card">
+
+      <div class="card-heading">
+        <h2>Guest Information</h2>
+      </div>
+
+      <div class="details-grid">
+
+        <div class="detail-item">
+          <label>Guest Name</label>
+          <p>{{ getValue(issue.guestName) }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Guest Company</label>
+          <p>{{ getValue(issue.guestCompany) }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Guest Employee ID</label>
+          <p>{{ getValue(issue.guestEmployeeId) }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Guest Contact</label>
+          <p>{{ getValue(issue.guestContactNo) }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Guest Email</label>
+          <p>{{ getValue(issue.guestEmail) }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Type</label>
+          <p>{{ getValue(issue.type) }}</p>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ASSIGNMENT DETAILS -->
+    <div class="details-card">
+
+      <div class="card-heading">
+        <h2>Assignment Details</h2>
+      </div>
+
+      <div class="details-grid">
+
+        <div class="detail-item">
+          <label>Assigned To (Employee ID)</label>
+          <p>{{ getValue(issue.assignedTo) }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Assigned By (Employee ID)</label>
+          <p>{{ getValue(issue.assignedBy) }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Assigned On</label>
+          <p>
+            {{ issue.assignedOn
+              ? (issue.assignedOn | date:'dd/MMM/yyyy')
+              : '-' }}
+          </p>
+        </div>
+
+        <div class="detail-item">
+          <label>Proposed Resolution Date</label>
+          <p>
+            {{ issue.proposedResolutionOn
+              ? (issue.proposedResolutionOn | date:'dd/MMM/yyyy')
+              : '-' }}
+          </p>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- RESOLUTION DETAILS -->
+    <div class="details-card">
+
+      <div class="card-heading">
+        <h2>Resolution Details</h2>
+      </div>
+
+      <div class="details-grid">
+
+        <div class="detail-item">
+          <label>Resolution Date</label>
+          <p>
+            {{ issue.resolutionDt
+              ? (issue.resolutionDt | date:'dd/MMM/yyyy')
+              : '-' }}
+          </p>
+        </div>
+
+        <div class="detail-item">
+          <label>Reason ID</label>
+          <p>{{ getValue(issue.reasonId) }}</p>
+        </div>
+
+        <div class="detail-item full-width">
+          <label>Resolution Remarks</label>
+          <p>{{ getValue(issue.resolutionRemarks) }}</p>
+        </div>
+
+        <div class="detail-item full-width">
+          <label>Remarks</label>
+          <p>{{ getValue(issue.remarks) }}</p>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- RECORD INFORMATION -->
+    <div class="details-card">
+
+      <div class="card-heading">
+        <h2>Record Information</h2>
+      </div>
+
+      <div class="details-grid">
+
+        <div class="detail-item">
+          <label>Created By</label>
+          <p>{{ getValue(issue.createdBy) }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Created Date</label>
+          <p>
+            {{ issue.createdDt
+              ? (issue.createdDt | date:'dd/MMM/yyyy')
+              : '-' }}
+          </p>
+        </div>
+
+        <div class="detail-item">
+          <label>Modified By</label>
+          <p>{{ getValue(issue.modifiedBy) }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Modified Date</label>
+          <p>
+            {{ issue.modifiedDt
+              ? (issue.modifiedDt | date:'dd/MMM/yyyy')
+              : '-' }}
+          </p>
+        </div>
+
+      </div>
+
+    </div>
+
+  </ng-container>
+
+</div>

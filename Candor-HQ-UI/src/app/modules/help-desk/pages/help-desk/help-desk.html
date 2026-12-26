@@ -1,3 +1,4 @@
+
 <!-- ISSUE MANAGEMENT MAIN -->
 
 <div class="issue-management-wrapper">
@@ -5,12 +6,12 @@
   <!-- TOP HEADER -->
   <div class="issue-header">
 
-    <button class="back-btn">
+    <button class="back-btn" type="button">
       BACK
     </button>
 
     <div class="issue-title">
-      <img src="assets/icons/issue-icon.png" alt="">
+      <img src="assets/icons/issue-icon.png" alt="Issue">
       <h1>ISSUE MANAGEMENT</h1>
     </div>
 
@@ -19,7 +20,6 @@
   <div class="issue-line"></div>
 
   <!-- ISSUE BOX -->
-
   <div class="issue-box">
 
     <!-- TOP ACTIONS -->
@@ -27,142 +27,189 @@
 
       <div class="issue-tabs">
 
-        <button class="tab-btn active-tab">
-          <img src="assets/icons/open.png">
+        <button
+          type="button"
+          class="tab-btn"
+          [class.active-tab]="selectedTab === 'OPEN'"
+          (click)="selectTab('OPEN')">
+
+          <img src="assets/icons/open.png" alt="">
           OPEN
+
         </button>
 
-        <button class="tab-btn close-tab">
-          <img src="assets/icons/close.png">
+        <button
+          type="button"
+          class="tab-btn close-tab"
+          [class.active-tab]="selectedTab === 'CLOSED'"
+          (click)="selectTab('CLOSED')">
+
+          <img src="assets/icons/close.png" alt="">
           CLOSED
+
         </button>
 
       </div>
 
       <div class="issue-right-actions">
 
-        <button class="filter-btn">
+        <button class="filter-btn" type="button" title="Filter">
           <i class="fa fa-filter"></i>
         </button>
 
-        <button class="new-issue-btn">
-          <i class="fa fa-plus-circle"></i>
-          New Issue
-        </button>
-
+<button class="new-issue-btn" type="button" (click)="navigateToNewIssue()">
+  <i class="fa fa-plus-circle"></i>
+  New Issue
+</button>
       </div>
 
     </div>
 
-    <!-- TABLE HEADER -->
-    <div class="issue-table-header">
+    <!-- LOADING -->
+    <div class="loading-container" *ngIf="loading">
 
-      <div>Action</div>
-      <div>Issue Code</div>
-      <div>Raised On</div>
-      <div>Requested By</div>
-      <div>Requested For</div>
-      <div>Status</div>
-      <div>Service Category</div>
-      <div>Priority</div>
+      <div class="loader"></div>
+
+      <p>Loading issues, please wait...</p>
 
     </div>
 
-    <!-- ROW -->
-    <div class="issue-row">
+    <!-- ERROR -->
+    <div
+      class="error-container"
+      *ngIf="!loading && errorMessage">
 
-      <div class="action-icon">
-        <i class="fa fa-user-plus"></i>
-      </div>
+      <p>{{ errorMessage }}</p>
 
-      <div>TV001/S1/2026/09</div>
-      <div>22/JAN/2026</div>
-      <div>Akshith J</div>
-      <div>Self</div>
-
-      <div>
-        <span class="status resolved">Resolved</span>
-      </div>
-
-      <div>Reference</div>
-
-      <div class="priority none">
-        NONE
-      </div>
+      <button type="button" (click)="loadIssues()">
+        Retry
+      </button>
 
     </div>
 
-    <!-- ROW -->
-    <div class="issue-row">
+    <!-- NO DATA -->
+    <div
+      class="no-data-container"
+      *ngIf="!loading && !errorMessage && filteredIssues.length === 0">
 
-      <div class="action-icon">
-        <i class="fa fa-user-plus"></i>
-      </div>
-
-      <div>TV001/S1/2026/09</div>
-      <div>22/JAN/2026</div>
-      <div>Akshith J</div>
-      <div>Self</div>
-
-      <div>
-        <span class="status open-status">Open</span>
-      </div>
-
-      <div>Reference</div>
-
-      <div class="priority high">
-        HIGH
-      </div>
+      No issues found.
 
     </div>
 
-    <!-- ROW -->
-    <div class="issue-row">
+    <!-- TABLE -->
+    <ng-container
+      *ngIf="!loading && !errorMessage && filteredIssues.length > 0">
 
-      <div class="action-icon">
-        <i class="fa fa-user-plus"></i>
+      <!-- TABLE HEADER -->
+      <div class="issue-table-header">
+
+        <div>Action</div>
+        <div>Issue Code</div>
+        <div>Raised On</div>
+        <div>Requested By</div>
+        <div>Requested For</div>
+        <div>Status</div>
+        <div>Service Category</div>
+        <div>Priority</div>
+
       </div>
 
-      <div>TV001/S1/2026/09</div>
-      <div>22/JAN/2026</div>
-      <div>Akshith J</div>
-      <div>Self</div>
+      <!-- DYNAMIC ROWS -->
+      <div
+        class="issue-row"
+        *ngFor="let issue of filteredIssues">
 
-      <div>
-        <span class="status progress-status">In Progress</span>
+        <!-- ACTION: VIEW ISSUE -->
+<div class="action-icon">
+  <button
+    type="button"
+    title="View Issue"
+    aria-label="View Issue"
+    (click)="viewIssue(issue.issueId)">
+
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round">
+
+      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/>
+      <circle cx="12" cy="12" r="3"/>
+
+    </svg>
+
+  </button>
+</div>
+
+        <!-- ISSUE CODE -->
+        <div>
+          {{ issue.issueCode || '-' }}
+        </div>
+
+        <!-- RAISED DATE -->
+        <div>
+          {{
+            issue.issueDate
+              ? (issue.issueDate | date:'dd/MMM/yyyy')
+              : '-'
+          }}
+        </div>
+
+        <!-- REQUESTED BY -->
+        <div>
+          {{ getIssueRaisedBy(issue) }}
+        </div>
+
+        <!-- REQUESTED FOR -->
+        <div>
+          {{ getIssueRaisedFor(issue) }}
+        </div>
+
+        <!-- STATUS -->
+        <div>
+
+          <span
+            class="status"
+            [ngClass]="{
+              'resolved': (issue.status || '').toLowerCase() === 'resolved',
+              'open-status': (issue.status || '').toLowerCase() === 'open',
+              'progress-status': (issue.status || '').toLowerCase() === 'in progress',
+              'closed-status': (issue.status || '').toLowerCase() === 'closed'
+            }">
+
+            {{ issue.status || 'Pending' }}
+
+          </span>
+
+        </div>
+
+        <!-- SERVICE CATEGORY -->
+        <div>
+          {{ getCategory(issue) }}
+        </div>
+
+        <!-- PRIORITY -->
+        <div
+          class="priority"
+          [ngClass]="{
+            'none': !issue.priority && !issue.priorityName,
+            'high': getPriority(issue).toString().toLowerCase() === 'high',
+            'medium': getPriority(issue).toString().toLowerCase() === 'medium',
+            'low': getPriority(issue).toString().toLowerCase() === 'low'
+          }">
+
+          {{ getPriority(issue) }}
+
+        </div>
+
       </div>
 
-      <div>Reference</div>
-
-      <div class="priority low">
-        LOW
-      </div>
-
-    </div>
-
-    <!-- ROW -->
-    <div class="issue-row">
-
-      <div class="action-icon">
-        <i class="fa fa-user-plus"></i>
-      </div>
-
-      <div>TV001/S1/2026/09</div>
-      <div>22/JAN/2026</div>
-      <div>Akshith J</div>
-      <div>Self</div>
-
-      <div>
-        <span class="status progress-status">In Progress</span>
-      </div>
-
-      <div>Reference</div>
-
-      <div class="priority medium">
-        MEDIUM
-      </div>
-
-    </div>
+    </ng-container>
 
   </div>
 
